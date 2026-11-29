@@ -902,7 +902,7 @@ function openFac(k){if(k==='tea')return openTs();reopen=()=>openFac(k);
       <div class="kv"><div><span>累計賺錢</span><b>${fmt(S.earned)}</b></div><div><span>每秒收入</span><b>${fmtM(income())}</b></div></div></div>
       ${nx?`<div class="card"><h3>升到 ${S.yard+1} 級・${YARDN[S.yard+1]}</h3><ul class="conds">${nx().map(c=>`<li class="${c[1]?'ok':''}">${c[0]}</li>`).join('')}</ul><button class="btn" id="yu" ${yardReady()?'':'disabled'}>升級院子</button></div>`:''}
       <div class="card"><h3>${IC('barn','hi')}屋企家當<span class="tag">${STORE[S.store||0].n}</span></h3>
-        <div class="kv"><div><span>${IC('rice')}米缸</span><b>${Math.floor(S.rice)}/${riceCap()} 斤</b></div><div><span>夠吃</span><b>${Math.floor(S.rice/famNeed())} 日</b></div><div><span>${IC('barn')}倉庫</span><b>${invN()}/${invCap()} 斤</b></div><div><span>貨值（貨郎價）</span><b>${fmt(Object.keys(S.inv).filter(k=>CROPS[k]&&S.inv[k]>0).reduce((a,k)=>a+sellP(k,false)*S.inv[k],0))}</b></div></div>
+        <div class="kv"><div><span>${IC('rice')}米缸</span><b>${Math.floor(S.rice)}/${riceCap()} 斤</b></div><div><span>夠吃</span><b>${Math.floor(S.rice/famNeed())} 日</b></div><div><span>${IC('barn')}倉庫</span><b>${invN()}/${invCap()} 件</b></div><div><span>貨值（貨郎價）</span><b>${fmt(Object.keys(S.inv).filter(k=>CROPS[k]&&S.inv[k]>0).reduce((a,k)=>a+sellP(k,false)*S.inv[k],0))}</b></div></div>
         <div class="bar" style="margin:6px 0"><u style="width:${Math.min(100,invN()/invCap()*100)}%"></u></div>
         <p class="muted" style="margin:4px 0 8px;line-height:1.9">${Object.keys(S.inv).filter(k=>CROPS[k]&&S.inv[k]>0).sort((a,b)=>S.inv[b]-S.inv[a]).map(k=>IC(k)+CROPS[k].n+' '+S.inv[k]).join('　')||'倉庫空空如也。'}</p>
         <button class="btn wood" id="toStoreY">${IC('barn','bi')}打開倉庫・米缸</button></div>
@@ -946,6 +946,7 @@ function openFac(k){if(k==='tea')return openTs();reopen=()=>openFac(k);
     });return}
 }
 /* ---------- 田地・倉庫・米缸 ---------- */
+const U={xm:'個',egg:'隻',fish:'條',eel:'條',clam:'隻',hare:'隻',embr:'件',saltegg:'隻',dryfish:'斤',paste:'罐',preserve:'包',furu:'罐',fwine:'罈',mwine:'罈',quilt:'張',gift:'盒',carp:'條',cloth:'匹',tofu:'塊',wine:'罈'};const un=k=>U[k]||'斤';
 const CROPS={
  sp:{n:'番薯',d:2,q:4,p:2,seed:2,ss:[0,1,2],food:1,lv:0,y:1,col:'#b8664a',t:'快熟，可留著吃'},
  vg:{n:'青菜',d:2,q:3,p:4,seed:3,ss:[0,2],lv:0,y:1,col:'#6fa04a',t:'春秋限定，放倉每天爛四分一'},
@@ -1017,9 +1018,9 @@ function openFarm(){reopen=openFarm;syncPlots();
     if(p.s===1)return `<button class="plot soil" data-i="${i}">${IC('seeds','pi')}<b>空地</b><small>種${CROPS[S.seed].n}・${seedC(S.seed)} 文</small></button>`;
     const c=CROPS[p.c],rp=ripe(p);return `<button class="plot ${rp?'ripe':wet(p)?'wet':'dry'}" data-i="${i}" style="--cc:${c.col}">${IC(rp?p.c:p.g/c.d<.5?'seed1':'seed2','pi')}<b>${c.n}</b><small>${rp?(p.r>=1?'快爛！':'可收成'):wet(p)?p.g+'/'+c.d+' 日・已澆水':p.g+'/'+c.d+' 日・要澆水'}</small></button>`};
   panel('種植',`${wxCard()}<div class="card"><h3>楊家田地<span class="tag">${S.lv.field} 級</span><span class="tag g">${stage('field')}</span></h3>
-    <div class="kv"><div><span>體力</span><b>${S.sta}/${staMax()}</b></div><div><span>天氣</span><b>${S.rain===S.day?IC('rain')+'下雨':IC('sun')+'晴'}</b></div><div><span>${IC('barn')}倉庫</span><b>${invN()}/${invCap()} 斤</b></div><div><span>${IC('rice')}米缸</span><b>${Math.floor(S.rice)}/${riceCap()} 斤</b></div></div>
+    <div class="kv"><div><span>體力</span><b>${S.sta}/${staMax()}</b></div><div><span>天氣</span><b>${S.rain===S.day?IC('rain')+'下雨':IC('sun')+'晴'}</b></div><div><span>${IC('barn')}倉庫</span><b>${invN()}/${invCap()} 件</b></div><div><span>${IC('rice')}米缸</span><b>${Math.floor(S.rice)}/${riceCap()} 斤</b></div></div>
     <div class="chips">${seeds.map(k=>{const c=CROPS[k],ok=inSeason(k);return `<button class="chip${S.seed===k?' on':''}" data-seed="${k}" ${ok?'':'disabled'}>${IC(k,'ci')}<b>${c.n}</b><small>${ok?c.d+' 日・'+seedC(k)+' 文':'不合季節'}</small></button>`}).join('')}</div>
-    <p class="muted" style="margin:4px 0 8px">${CROPS[S.seed].n}：${CROPS[S.seed].t}。每格收約 ${Math.round(CROPS[S.seed].q*yieldM())} 斤。</p>
+    <p class="muted" style="margin:4px 0 8px">${CROPS[S.seed].n}：${CROPS[S.seed].t}。每格收約 ${Math.round(CROPS[S.seed].q*yieldM())} ${un(S.seed)}。</p>
     <div class="plots">${S.plots.map(tile).join('')}</div>
     <div class="row" style="margin-top:8px"><button class="btn wood" id="fW" ${dry&&S.sta>0?'':'disabled'}>${IC('water','bi')}一鍵澆水<small>${dry?dry+' 格・體力 1':'沒有田要澆'}</small></button><button class="btn" id="fH" ${st.r?'':'disabled'}>全部收成<small>${st.r} 格熟了</small></button></div>
     <button class="btn wood" id="fP" style="margin-top:6px" ${empty&&inSeason(S.seed)&&S.money>=seedC(S.seed)?'':'disabled'}>空地全部種${CROPS[S.seed].n}<small>${empty} 格・${seedC(S.seed)*empty} 文</small></button>
@@ -1030,18 +1031,18 @@ function openFarm(){reopen=openFarm;syncPlots();
     s.querySelectorAll('.plot').forEach(b=>b.onclick=()=>{const p=S.plots[+b.dataset.i];
       if(p.s===0){if(S.sta<3)return toast('體力不夠開墾');S.sta-=3;p.s=1;sfx('hoe');toast('開墾了一格地')}
       else if(p.s===1){if(!plant(p,S.seed))return toast(S.money<seedC(S.seed)?'錢不夠買種子':'目前種不了');snd('click')}
-      else if(ripe(p)){const q=harvest(p);if(q<0)return toast('倉庫滿了，先去賣些貨');sfx('rustle');snd('coin');toast('收了 '+q+' 斤')}
+      else if(ripe(p)){const q=harvest(p);if(q<0)return toast('倉庫滿了，先去賣些貨');sfx('rustle');snd('coin');toast('收成 +'+q)}
       else if(!wet(p)){p.w=S.day;sfx('pour')}
       save();openFarm()});
     s.querySelector('#fW').onclick=()=>{if(S.sta<1)return;S.sta--;for(const p of S.plots)if(p.s===2&&!ripe(p))p.w=S.day;sfx('pour');toast('全部澆好水');save();openFarm()};
-    s.querySelector('#fH').onclick=()=>{let t=0,full=0;for(const p of S.plots)if(ripe(p)){const q=harvest(p);if(q<0){full=1;break}t+=q}sfx('rustle');snd('coin');toast(full?'倉庫滿了，收了 '+t+' 斤':'收了 '+t+' 斤');save();openFarm()};
+    s.querySelector('#fH').onclick=()=>{let t=0,full=0;for(const p of S.plots)if(ripe(p)){const q=harvest(p);if(q<0){full=1;break}t+=q}sfx('rustle');snd('coin');toast(full?'倉庫滿了，只收了 '+t+' 份':'收成 +'+t);save();openFarm()};
     s.querySelector('#fP').onclick=()=>{let n=0;for(const p of S.plots)if(p.s===1&&plant(p,S.seed))n++;if(n){snd('click');toast('種了 '+n+' 格'+CROPS[S.seed].n)}save();openFarm()};
     s.querySelector('#up').onclick=()=>{if(S.money<c)return;snd('up');pay(c);popSign('field');S.lv.field++;syncPlots();log('擴田到 '+S.lv.field+' 級。');save();openFarm();renderHud()};
     s.querySelector('#toStore').onclick=()=>openStore();
   })}
 /* ---------- 倉庫升級 ---------- */
 const STORE=[{n:'牆角堆放',cap:0,d:'貨物堆在屋角，老鼠蟲蟻樣樣都來。'},
- {n:'竹棚',c:200,cap:60,y:1,d:'搭個竹棚遮風擋雨，多放 60 斤。'},
+ {n:'竹棚',c:200,cap:60,y:1,d:'搭個竹棚遮風擋雨，多放 60 件貨。'},
  {n:'地窖',c:1500,cap:150,y:2,d:'挖個地窖，陰涼通風：鮮貨爛得慢一半。'},
  {n:'穀倉',c:12000,cap:350,y:3,d:'起座木穀倉，可以託貨郎每天早上上門收走快爛的貨。'},
  {n:'磚倉',c:80000,cap:700,y:4,d:'青磚砌牆、木板墊底：老鼠再也鑽不進，鮮貨只爛四分一。'},
@@ -1053,27 +1054,27 @@ const ordNeed=k=>(S.orders||[]).filter(o=>o.k===k).reduce((a,o)=>a+o.qty,0);
 function storeDay(){let lost=0,m='';
   for(const k in PER){const n=S.inv[k]||0;if(!n)continue;const keep=Math.floor(n*(1-PER[k]*spoilM()));lost+=n-keep;S.inv[k]=keep}
   if(stLv()<4&&invN()>20&&Math.random()<.07){let eat=0;for(const k of ['sp','rc','sb','rb','ct']){const n=S.inv[k]||0,e=Math.ceil(n*.15);if(n){S.inv[k]-=e;eat+=e}}if(eat){m+='・老鼠偷吃了 '+eat+' 斤糧食！';snd('bad')}}
-  if(stLv()>=3&&S.autoSell){let v=0,n=0;for(const k in PER){const keep=ordNeed(k),q=Math.max(0,(S.inv[k]||0)-keep);if(q){v+=sellP(k,false)*q;n+=q;S.inv[k]-=q}}if(n){earn(v);m+='・貨郎收走 '+n+' 斤鮮貨，得 '+fmt(v)}}
-  if(lost)m+='・鮮貨爛了 '+lost+' 斤';
+  if(stLv()>=3&&S.autoSell){let v=0,n=0;for(const k in PER){const keep=ordNeed(k),q=Math.max(0,(S.inv[k]||0)-keep);if(q){v+=sellP(k,false)*q;n+=q;S.inv[k]-=q}}if(n){earn(v);m+='・貨郎收走 '+n+' 件鮮貨，得 '+fmt(v)}}
+  if(lost)m+='・鮮貨爛了 '+lost+' 件';
   return m}
 function storeCard(){const L=stLv(),cur=STORE[L],nx=STORE[L+1];
   return `<div class="card" style="box-shadow:inset 4px 0 0 var(--grass)"><h3>${IC('barn','hi')}倉庫設施<span class="tag">${cur.n}</span></h3>
-   <div class="kv"><div><span>容量</span><b>${invCap()} 斤</b></div><div><span>鮮貨每天損耗</span><b>${spoilM()===1?'正常':spoilM()===.5?'減半':'四分一'}</b></div><div><span>防鼠</span><b>${L>=4?'有':'沒'}</b></div><div><span>墟期加價</span><b>${L>=5?'+10%':'—'}</b></div></div>
+   <div class="kv"><div><span>容量</span><b>${invCap()} 件</b></div><div><span>鮮貨每天損耗</span><b>${spoilM()===1?'正常':spoilM()===.5?'減半':'四分一'}</b></div><div><span>防鼠</span><b>${L>=4?'有':'沒'}</b></div><div><span>墟期加價</span><b>${L>=5?'+10%':'—'}</b></div></div>
    ${L>=3?`<div class="goal"><span class="t"><b>貨郎每天早上上門收貨</b><br><span class="muted">自動賣走會爛的鮮貨（七成價），訂單要用的會留下。</span></span><button class="btn ${S.autoSell?'':'wood'}" id="autoSell" style="min-height:40px">${S.autoSell?'已開':'已關'}</button></div>`:''}
    ${nx?`<p class="muted" style="margin:6px 0">${nx.n}：${nx.d}</p><button class="btn" id="stUp" ${S.money>=nx.c&&S.yard>=nx.y?'':'disabled'}>擴建做${nx.n}<small>${S.yard<nx.y?'院子 '+nx.y+' 級先起得':fmt(nx.c)}</small></button>`:'<p class="muted">已經是最好的倉。</p>'}</div>`}
 function bindStore(s){const u=s.querySelector('#stUp');if(u)u.onclick=()=>{const nx=STORE[stLv()+1];if(!nx||S.money<nx.c||S.yard<nx.y)return;pay(nx.c);S.store=stLv()+1;snd('up');sfx('hoe');log('倉庫擴建做'+nx.n+'。');toast('倉庫擴建做'+nx.n+'！');save();openStore()};
   const a=s.querySelector('#autoSell');if(a)a.onclick=()=>{S.autoSell=!S.autoSell;snd('click');save();openStore()};
-  const sa=s.querySelector('#sellAllInv');if(sa)sa.onclick=()=>{let v=0,n=0;for(const k in S.inv){const q=Math.max(0,(S.inv[k]||0)-ordNeed(k));if(q&&CROPS[k]){v+=sellP(k,false)*q;n+=q;S.inv[k]-=q}}if(n){earn(v);snd('coin');toast('賣了 '+n+' 斤貨，得 '+fmt(v))}save();openStore()}}
+  const sa=s.querySelector('#sellAllInv');if(sa)sa.onclick=()=>{let v=0,n=0;for(const k in S.inv){const q=Math.max(0,(S.inv[k]||0)-ordNeed(k));if(q&&CROPS[k]){v+=sellP(k,false)*q;n+=q;S.inv[k]-=q}}if(n){earn(v);snd('coin');toast('賣了 '+n+' 件貨，得 '+fmt(v))}save();openStore()}}
 function invRows(mkt){const ks=Object.keys(CROPS).filter(k=>S.inv[k]>0);if(!ks.length)return '<p class="muted">倉庫空空如也。</p>';
-  return ks.map(k=>{const c=CROPS[k],v=sellP(k,mkt),pc=Math.round(pxOf(k)*100);return `<div class="goal">${IC(k,'gi')}<span class="t"><b>${c.n}</b> ${S.inv[k]} 斤<br><span class="muted">${ordNeed(k)?'<b style="color:var(--red)">訂單要 '+ordNeed(k)+'</b>・':''}${PER[k]?'會爛・':''}每斤 ${fmtM(v)}${pc>=110?'・<span style="color:var(--grass)">好價</span>':pc<=92?'・價低':''}${!inSeason(k)?'・過季貴些':''}</span></span>${c.food?`<button class="btn wood" data-eat="${k}" style="min-height:40px">留食</button>`:''}<button class="btn" data-sell="${k}" style="min-height:40px">全部賣<small>${fmt(v*S.inv[k])}</small></button></div>`}).join('')}
-function sellAll(k,mkt){const n=S.inv[k]||0;if(!n)return;const v=sellP(k,mkt)*n;S.inv[k]=0;earn(v);S.f.sold=(S.f.sold||0)+n;snd('coin');toast('賣了 '+n+' 斤'+CROPS[k].n+'，得 '+fmt(v))}
+  return ks.map(k=>{const c=CROPS[k],v=sellP(k,mkt),pc=Math.round(pxOf(k)*100);return `<div class="goal">${IC(k,'gi')}<span class="t"><b>${c.n}</b> ${S.inv[k]} ${un(k)}<br><span class="muted">${ordNeed(k)?'<b style="color:var(--red)">訂單要 '+ordNeed(k)+'</b>・':''}${PER[k]?'會爛・':''}每${un(k)} ${fmtM(v)}${pc>=110?'・<span style="color:var(--grass)">好價</span>':pc<=92?'・價低':''}${!inSeason(k)?'・過季貴些':''}</span></span>${c.food?`<button class="btn wood" data-eat="${k}" style="min-height:40px">留食</button>`:''}<button class="btn" data-sell="${k}" style="min-height:40px">全部賣<small>${fmt(v*S.inv[k])}</small></button></div>`}).join('')}
+function sellAll(k,mkt){const n=S.inv[k]||0;if(!n)return;const v=sellP(k,mkt)*n;S.inv[k]=0;earn(v);S.f.sold=(S.f.sold||0)+n;snd('coin');toast('賣了 '+n+' '+un(k)+CROPS[k].n+'，得 '+fmt(v))}
 function eatIn(k){const room=riceCap()-S.rice;if(room<=0)return toast('米缸滿了');const n=Math.min(room,S.inv[k]||0);S.inv[k]-=n;S.rice+=n;snd('click');toast(CROPS[k].n+' '+n+' 斤入了米缸')}
 function bindInv(s,mkt,back){s.querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>{sellAll(b.dataset.sell,mkt);save();back()});s.querySelectorAll('[data-eat]').forEach(b=>b.onclick=()=>{eatIn(b.dataset.eat);save();back()})}
 function openStore(){reopen=openStore;const mkt=false;
   panel('倉庫',`<div class="card"><h3>${IC('rice','hi')}米缸<span class="tag">${Math.floor(S.rice)}/${riceCap()} 斤</span></h3><div class="bar"><u style="width:${Math.min(100,S.rice/riceCap()*100)}%"></u></div><p class="muted">一家人每天吃 ${famNeed()} 斤${hands()?'（連長工）':''}。米缸有米就不用花錢買米，每天省約 ${Math.round(famNeed()*riceP())} 文。米缸空了又沒錢，全家就要挨餓，第二天早上體力減半。</p></div>
-    <div class="card"><h3>${IC('barn','hi')}倉庫<span class="tag">${invN()}/${invCap()} 斤</span></h3><p class="muted">在這裏賣給貨郎只有七成價。${isMarket(S.day)?'<b>今天有墟</b>，擔去安平鎮賣有全價！':'下個墟期：第 '+nextMarket()+' 天。'}</p>${invRows(mkt)}${invN()?'<button class="btn wood" id="sellAllInv" style="margin-top:6px">全部賣給貨郎<small>訂單要用的會留下</small></button>':''}</div>${storeCard()}${orderCard()}`,s=>{bindInv(s,mkt,openStore);bindOrders(s,openStore);bindStore(s)})}
+    <div class="card"><h3>${IC('barn','hi')}倉庫<span class="tag">${invN()}/${invCap()} 件</span></h3><p class="muted">在這裏賣給貨郎只有七成價。${isMarket(S.day)?'<b>今天有墟</b>，擔去安平鎮賣有全價！':'下個墟期：第 '+nextMarket()+' 天。'}</p>${invRows(mkt)}${invN()?'<button class="btn wood" id="sellAllInv" style="margin-top:6px">全部賣給貨郎<small>訂單要用的會留下</small></button>':''}</div>${storeCard()}${orderCard()}`,s=>{bindInv(s,mkt,openStore);bindOrders(s,openStore);bindStore(s)})}
 function marketCard(){const mk_=isMarket(S.day);if(!mk_)return '';const went=S.mktDay===S.day;
-  return `<div class="card" style="box-shadow:inset 4px 0 0 var(--grass)"><h3>${IC('carry','hi')}墟上擺賣<span class="tag g">全價</span></h3>${went?invRows(true):`<p class="muted">挑著倉庫的貨去墟上賣，價錢是貨郎的一倍半。</p><button class="btn" id="carry" ${S.sta>=2?'':'disabled'}>${IC('carry','bi')}擔貨上墟<small>體力 2・倉庫 ${invN()} 斤</small></button>`}</div>`}
+  return `<div class="card" style="box-shadow:inset 4px 0 0 var(--grass)"><h3>${IC('carry','hi')}墟上擺賣<span class="tag g">全價</span></h3>${went?invRows(true):`<p class="muted">挑著倉庫的貨去墟上賣，價錢是貨郎的一倍半。</p><button class="btn" id="carry" ${S.sta>=2?'':'disabled'}>${IC('carry','bi')}擔貨上墟<small>體力 2・倉庫 ${invN()} 件</small></button>`}</div>`}
 function riceCard(){return `<div class="card"><h3>${IC('rice','hi')}糧鋪<span class="tag">米缸 ${Math.floor(S.rice)}/${riceCap()} 斤</span></h3><p class="muted">米價每斤 ${riceP()} 文${season()===3?'（冬天貴）':''}。</p><button class="btn wood" id="buyR" ${S.money>=riceP()*10&&S.rice+10<=riceCap()?'':'disabled'}>買 10 斤米<small>${riceP()*10} 文</small></button></div>`}
 /* ---------- 餵雞 ---------- */
 const FEEDV={vg:1,sp:1,rb:1,sb:2,rc:1};
@@ -1090,12 +1091,12 @@ function coopCard(){const need=feedNeed(),days=need?Math.floor(S.feed/need):0,ks
   return `<div class="card" style="box-shadow:inset 4px 0 0 var(--grass)"><h3>${IC('feed','hi')}飼料槽<span class="tag ${days>=2?'g':'r'}">${Math.floor(S.feed)}/${feedCap()} 斤</span></h3>
     <div class="bar"><u style="width:${Math.min(100,S.feed/feedCap()*100)}%"></u></div>
     <p class="muted">雞群每天吃 ${need} 斤，目前夠吃 ${days} 日。${S.fedR<1?'<b style="color:var(--red)">昨天沒吃飽，產量只得 '+Math.round(S.fedR*100)+'%。</b>':'吃飽才會下蛋和進帳。'}</p>
-    ${ks.length?ks.map(k=>`<div class="goal">${IC(k,'gi')}<span class="t"><b>${CROPS[k].n}</b> ${S.inv[k]} 斤<br><span class="muted">1 斤當 ${FEEDV[k]} 斤飼料</span></span><button class="btn wood" data-feed="${k}" style="min-height:40px">倒入</button></div>`).join(''):'<p class="muted">倉庫沒有菜、番薯、蘿蔔、黃豆或者稻穀可以餵。</p>'}
+    ${ks.length?ks.map(k=>`<div class="goal">${IC(k,'gi')}<span class="t"><b>${CROPS[k].n}</b> ${S.inv[k]} ${un(k)}<br><span class="muted">1 ${un(k)}當 ${FEEDV[k]} 斤飼料</span></span><button class="btn wood" data-feed="${k}" style="min-height:40px">倒入</button></div>`).join(''):'<p class="muted">倉庫沒有菜、番薯、蘿蔔、黃豆或者稻穀可以餵。</p>'}
     <button class="btn wood" id="buyF" ${S.money>=branP()*10&&S.feed+10<=feedCap()?'':'disabled'}>買 10 斤穀糠<small>${branP()*10} 文・自己種的便宜得多</small></button></div>
     <div class="card"><h3>${IC('chick','hi')}雞群<span class="tag">小雞 ${S.chicks}/20</span></h3><p class="muted">吃飽的雞每天生蛋入倉，雞蛋可以賣。每隻小雞令雞群產量 +5%，但也吃得多。</p>
     <button class="btn" id="hatch" ${!S.hatch&&(S.inv.egg||0)>=6&&S.chicks<20?'':'disabled'}>孵小雞<small>${S.hatch?'孵化中，第 '+S.hatch+' 天出殼':S.chicks>=20?'雞舍滿了':'用 6 隻蛋・3 天後出一隻小雞'}</small></button></div>`}
 function bindCoop(s){
-  s.querySelectorAll('[data-feed]').forEach(b=>b.onclick=()=>{const k=b.dataset.feed,v=FEEDV[k],room=feedCap()-S.feed;if(room<=0)return toast('飼料槽滿了');const n=Math.min(S.inv[k],Math.ceil(room/v));S.inv[k]-=n;S.feed=Math.min(feedCap(),S.feed+n*v);sfx('grain');sfx('hen');toast('倒了 '+n+' 斤'+CROPS[k].n+'入飼料槽');save();openFac('coop')});
+  s.querySelectorAll('[data-feed]').forEach(b=>b.onclick=()=>{const k=b.dataset.feed,v=FEEDV[k],room=feedCap()-S.feed;if(room<=0)return toast('飼料槽滿了');const n=Math.min(S.inv[k],Math.ceil(room/v));S.inv[k]-=n;S.feed=Math.min(feedCap(),S.feed+n*v);sfx('grain');sfx('hen');toast('倒了 '+n+' '+un(k)+CROPS[k].n+'入飼料槽');save();openFac('coop')});
   const bf=s.querySelector('#buyF');if(bf)bf.onclick=()=>{const c=branP()*10;if(S.money<c)return;pay(c);S.feed=Math.min(feedCap(),S.feed+10);sfx('grain');save();openFac('coop')};
   const h=s.querySelector('#hatch');if(h)h.onclick=()=>{if((S.inv.egg||0)<6||S.hatch)return;S.inv.egg-=6;S.hatch=S.day+3;sfx('chick');toast('放了 6 隻蛋落雞窩孵');save();openFac('coop')};
 }
@@ -1119,7 +1120,7 @@ const wsSlots=()=>Math.min(4,1+Math.floor(S.lv.workshop/6));
 const wsSec=r=>Math.round((S.f.taoWork?.9:1)*RECIPES[r].sec/(1+.1*S.lv.workshop)/(1+.15*nDuty('ws'))/(r==='cloth'&&hasF('loom')?1.2:1));
 const rcpOk=r=>S.yard>=3&&S.lv.workshop>=RECIPES[r].lv;
 const hasIn=r=>Object.entries(RECIPES[r].in).every(([k,n])=>(S.inv[k]||0)>=n);
-const inTxt=r=>Object.entries(RECIPES[r].in).map(([k,n])=>CROPS[k].n+' '+n+' 斤').join('、');
+const inTxt=r=>Object.entries(RECIPES[r].in).map(([k,n])=>CROPS[k].n+' '+n+' '+un(k)).join('、');
 function finishWs(){if(!S.ws||!S.ws.length)return;const now=Date.now();let done=[];S.ws=S.ws.filter(w=>{if(now>=w.end){done.push(w);return false}return true});
   if(done.length)setTimeout(autoWs,0);for(const w of done){const R_=RECIPES[w.r];S.inv[w.r]=(S.inv[w.r]||0)+R_.q;toast('作坊：'+R_.n+'好了，'+CROPS[w.r].n+' +'+R_.q);snd('coin')}}
 function wsStart(r){if(!rcpOk(r)||!hasIn(r)||S.ws.length>=wsSlots())return false;for(const [k,n] of Object.entries(RECIPES[r].in))S.inv[k]-=n;const now=Date.now();S.ws.push({r,start:now,end:now+wsSec(r)*1000});return true}
@@ -1149,7 +1150,7 @@ const DUTY={herb:['採藥','上山採藥，每秒有收入'],farm:['種田','每
 const duty=i=>(S.duty&&S.duty[i])||'herb';
 const nDuty=d=>{let n=0;const C=crew();for(let i=0;i<hands();i++)if(duty(i)===d)n+=crewW(C[i],d);return n};
 const lands=()=>S.lands||[];
-const LMODE={own:{n:'自耕',d:'田地多 1 格'},rent:{n:'放租',d:'每天收租，每 7 日交租穀'},orch:{n:'果園',c:2000,g:15,d:'種果樹：15 天後結果，春夏秋每 6 日收 18 斤鮮果（春桃夏李秋柿），冬天沒有'},pond:{n:'魚塘',c:3000,g:6,d:'挖魚塘：6 天後放得魚，每 3 日撈 10 斤鯽魚，偶爾有鯉魚'},herb:{n:'藥圃',c:1500,g:8,need:()=>rl('li')>=2,nt:'李婆婆 2 級',d:'跟李婆婆學種藥：8 天後每 5 日收 6 斤草藥，貴價又耐放'}};
+const LMODE={own:{n:'自耕',d:'田地多 1 格'},rent:{n:'放租',d:'每天收租，每 7 日交租穀'},orch:{n:'果園',c:2000,g:15,d:'種果樹：15 天後結果，春夏秋每 6 日收 18 斤鮮果（春桃夏李秋柿），冬天沒有'},pond:{n:'魚塘',c:3000,g:6,d:'挖魚塘：6 天後放得魚，每 3 日撈 10 條鯽魚，偶爾有鯉魚'},herb:{n:'藥圃',c:1500,g:8,need:()=>rl('li')>=2,nt:'李婆婆 2 級',d:'跟李婆婆學種藥：8 天後每 5 日收 6 斤草藥，貴價又耐放'}};
 const lmCost=k=>Math.round((LMODE[k].c||0)*eco());
 const landSt=l=>l.m==='idle'?'丟荒・第 '+l.d+' 天有人租':l.m==='own'?'自耕中':l.m==='rent'?'佃戶租用中':S.day<l.d?LMODE[l.m].n+'・第 '+l.d+' 天可收':LMODE[l.m].n+'・收成中';
 const ownLand=()=>lands().filter(l=>l.m==='own').length;
@@ -1184,7 +1185,7 @@ function landDay(){let m='';const L=lands();if(!L.length)return '';
     if(l.m==='orch'&&season()!==3&&t%6===0)fr+=add('fruit',Math.round(18*R(.8,1.2)));
     if(l.m==='pond'&&t%3===0){fi+=add('fish',Math.round(10*R(.8,1.2)));if(Math.random()<.3)ca+=add('carp',2)}
     if(l.m==='herb'&&t%5===0)he+=add('herbs',6)}
-  if(fr)m+='・果園收了 '+fr+' 斤'+['桃','李','柿'][season()]||'鮮果';if(fi||ca)m+='・魚塘撈到 '+fi+' 斤鯽魚'+(ca?'、'+ca+' 條鯉魚':'');if(he)m+='・藥圃收了 '+he+' 斤草藥';
+  if(fr)m+='・果園收了 '+fr+' 斤'+['桃','李','柿'][season()]||'鮮果';if(fi||ca)m+='・魚塘撈到 '+fi+' 條鯽魚'+(ca?'、'+ca+' 條鯉魚':'');if(he)m+='・藥圃收了 '+he+' 斤草藥';
   return m}
 function handCard(){if(!hands())return '';return `<div class="card"><h3>分派長工</h3><p class="muted">每個長工每天吃 1 斤米。派他們做不同的活，你就可以從親力親為，慢慢變成管人。</p>
   <p class="muted" style="font-size:13px">男工擅長採藥、種田、看簍（效果 +20%）；女工擅長作坊、餵雞、刺繡、醃製（效果 +20%），人工平兩成。${S.yuzhen?'繡娘玉珍坐鎮：女工效率再 +10%。':''}</p>
@@ -1280,14 +1281,14 @@ function homeDay(){let m='';const mj=momOk()?(S.momJob||'rest'):'rest',fj=S.fuJo
     if(q){S.inv.embr=(S.inv.embr||0)+q;m+='・阿娘繡好 '+q+' 件繡品'+(buy?'（買了 '+buy+' 匹布）':'')}else m+=(n&&!q)?'・倉庫滿了，阿娘沒地方放繡品':'・阿娘沒有布也沒錢買布，今天繡不成'}
   if(mj==='pickle'){const n=Math.min(hasF('vat')?20:10,S.inv.vg||0);if(n){S.inv.vg-=n;S.inv.pick=(S.inv.pick||0)+n;m+='・阿娘醃了 '+n+' 斤鹹菜'}}
   if(fj==='study'&&rl('shen')>=2){const before=S.study||0;S.study=before+1+(hasF('desk')?1:0);}
-  if(fj==='play'&&Math.random()<.5){const pool=[['vg',2],['berry',2],['shrimp',2],['mush',1],['egg',1]].filter(x=>x[0]!=='egg'||S.lv.coop);const [it,n]=pool[Math.floor(Math.random()*pool.length)];const q=Math.min(n,Math.max(0,invCap()-invN()));if(q){S.inv[it]=(S.inv[it]||0)+q;m+='・阿福玩完帶回 '+q+' '+(it==='egg'?'隻':'斤')+CROPS[it].n}}
+  if(fj==='play'&&Math.random()<.5){const pool=[['vg',2],['berry',2],['shrimp',2],['mush',1],['egg',1]].filter(x=>x[0]!=='egg'||S.lv.coop);const [it,n]=pool[Math.floor(Math.random()*pool.length)];const q=Math.min(n,Math.max(0,invCap()-invN()));if(q){S.inv[it]=(S.inv[it]||0)+q;m+='・阿福玩完帶回 '+q+' '+un(it)+CROPS[it].n}}
   STUDY.forEach((st,i)=>{if((S.study||0)>=st[0]&&(S.f.stM||0)<=i){S.f.stM=i+1;m+='・阿福'+st[1]+'！';log('阿福'+st[1]+'：'+st[2]+'。');if(st[0]===120){S.rel.zhang.f=(S.rel.zhang.f||0)+30;S.queue.push('scholar')}}});
   return m}
 function homeCards(){const mo=mealOn(),mj=S.momJob||'rest',fj=S.fuJob||'play';
   const meal=`<div class="card" style="box-shadow:inset 4px 0 0 var(--grass)"><h3>${IC('rice','hi')}灶頭・今天煮什麼<span class="tag">${mo?'已煮：'+mo.n:'未煮'}</span></h3>
    <p class="muted">每天煮一餐，用倉庫自己種、自己捕的材料。吃得好，今天有加成。${hasF('stove')?'大鐵鍋：效果 ×1.5。':''}</p>
    ${MEALS.map(m=>{const lock=m.big&&!hasF('stove'),ok=!mo&&mealOk(m);const eff=[m.sta?'體力 +'+Math.round(m.sta*mealX()):'',m.inc?'今天收益 +'+Math.round(m.inc*mealX()*100)+'%':'',m.mom?'阿娘身子 +'+m.mom:'',m.study?'阿福讀書 +'+m.study:''].filter(Boolean).join('・');
-     return `<div class="goal${lock?' lock':''}">${IC(Object.keys(m.in)[0],'gi')}<span class="t"><b>${m.n}</b> <span class="muted">${m.d}</span><br><span class="muted">${lock?'要大鐵鍋':Object.entries(m.in).map(([k,n])=>CROPS[k].n+' '+n+'（有 '+(S.inv[k]||0)+'）').join('、')}</span><br><span style="font-size:12.5px;color:var(--grass)">${eff}</span></span>${lock?'':`<button class="btn" data-cook="${m.k}" style="min-height:40px" ${ok?'':'disabled'}>煮</button>`}</div>`}).join('')}</div>`;
+     return `<div class="goal${lock?' lock':''}">${IC(Object.keys(m.in)[0],'gi')}<span class="t"><b>${m.n}</b> <span class="muted">${m.d}</span><br><span class="muted">${lock?'要大鐵鍋':Object.entries(m.in).map(([k,n])=>CROPS[k].n+' '+n+' '+un(k)+'（有 '+(S.inv[k]||0)+'）').join('、')}</span><br><span style="font-size:12.5px;color:var(--grass)">${eff}</span></span>${lock?'':`<button class="btn" data-cook="${m.k}" style="min-height:40px" ${ok?'':'disabled'}>煮</button>`}</div>`}).join('')}</div>`;
   const fam=`<div class="card"><h3>家人分工</h3>
    <div style="display:grid;grid-template-columns:52px 1fr;gap:8px;align-items:start;padding:4px 0 8px;border-bottom:1px dashed rgba(43,29,18,.25)"><img src="img/${S.yard>=6?'ava_mom3':S.yard>=3&&momOk()?'ava_mom2':'ava_mom'}.webp" alt="" style="width:52px;height:52px;border-radius:6px;border:2px solid #2b1d12"><div><b>阿娘</b> <span class="muted">${momOk()?MOMJ[mj][1]:'病好了才能幫忙'}</span>${momOk()&&mj==='embr'?`<br><span style="font-size:12.5px;color:var(--grass)">倉庫土布 ${S.inv.cloth||0} 匹・買布每匹 ${fmt(clothBuyC())}・繡品每件約 ${fmt(sellP('embr',true))}・已有繡品 ${S.inv.embr||0} 件（在倉庫）</span>`:''}<div class="chips">${Object.keys(MOMJ).map(j=>`<button class="chip${(momOk()?mj:'rest')===j?' on':''}" data-momj="${j}" ${momOk()||j==='rest'?'':'disabled'}><b>${MOMJ[j][0]}</b></button>`).join('')}</div></div></div>
    <div style="display:grid;grid-template-columns:52px 1fr;gap:8px;align-items:start;padding:8px 0 0"><img src="img/${S.yard>=6?'ava_fu3':S.yard>=3?'ava_fu2':'ava_fu'}.webp" alt="" style="width:52px;height:52px;border-radius:6px;border:2px solid #2b1d12"><div><b>阿福</b> <span class="muted">${FUJ[fj][1]}</span><div class="chips">${Object.keys(FUJ).map(j=>`<button class="chip${fj===j?' on':''}" data-fuj="${j}" ${j!=='study'||rl('shen')>=2?'':'disabled'}><b>${FUJ[j][0]}</b></button>`).join('')}</div>
@@ -1325,9 +1326,9 @@ function wxCard(){const w=S.wx&&S.day<=S.wx.u?S.wx:null,nx=S.wxNext;if(!w&&!nx)r
 /* 行商 */
 function merchFor(day){if(!isMarket(day))return null;if(!S.merch||S.merch.d!==day){const pool=orderPool().filter(k=>k!=='tofu');if(!pool.length)return null;const k=pool[Math.floor(Math.random()*pool.length)];S.merch={d:day,k,m:+R(1.8,2.6).toFixed(1),cap:Math.round(R(10,30)),sold:0}}return S.merch}
 function merchCard(){const m=merchFor(S.day);if(!m)return '';const have=S.inv[m.k]||0,left=m.cap-m.sold,n=Math.min(have,left),v=sellP(m.k,true)*m.m;
-  return `<div class="card" style="box-shadow:inset 4px 0 0 #b8742c"><h3>${IC(m.k,'hi')}外地行商<span class="tag">只限今天</span></h3><p class="muted">一位外地行商路過，高價收購<b>${CROPS[m.k].n}</b>：每斤 ${fmt(v)}（墟價 ×${m.m}），最多收 ${left} 斤。</p>
-   <button class="btn" id="merch" ${n>0?'':'disabled'}>賣給行商<small>${n>0?n+' 斤・'+fmt(v*n):have?'收夠了':'倉庫沒有'+CROPS[m.k].n}</small></button></div>`}
-function bindMerch(s,back){const b=s.querySelector('#merch');if(b)b.onclick=()=>{const m=S.merch,n=Math.min(S.inv[m.k]||0,m.cap-m.sold);if(n<=0)return;const v=sellP(m.k,true)*m.m*n;S.inv[m.k]-=n;m.sold+=n;earn(v);snd('coin');toast('賣了 '+n+' 斤'+CROPS[m.k].n+'給行商，得 '+fmt(v));save();back()}}
+  return `<div class="card" style="box-shadow:inset 4px 0 0 #b8742c"><h3>${IC(m.k,'hi')}外地行商<span class="tag">只限今天</span></h3><p class="muted">一位外地行商路過，高價收購<b>${CROPS[m.k].n}</b>：每${un(m.k)} ${fmt(v)}（墟價 ×${m.m}），最多收 ${left} ${un(m.k)}。</p>
+   <button class="btn" id="merch" ${n>0?'':'disabled'}>賣給行商<small>${n>0?n+' '+un(m.k)+'・'+fmt(v*n):have?'收夠了':'倉庫沒有'+CROPS[m.k].n}</small></button></div>`}
+function bindMerch(s,back){const b=s.querySelector('#merch');if(b)b.onclick=()=>{const m=S.merch,n=Math.min(S.inv[m.k]||0,m.cap-m.sold);if(n<=0)return;const v=sellP(m.k,true)*m.m*n;S.inv[m.k]-=n;m.sold+=n;earn(v);snd('coin');toast('賣了 '+n+' '+un(m.k)+CROPS[m.k].n+'給行商，得 '+fmt(v));save();back()}}
 /* 鄉親心事（Lv4） */
 const HEART={
  tao:[{s:'tao',t:'春桃紅著眼來找你：「{n}……我爹要把我許給鎮上米鋪的瘸子少爺，換三兩聘金還賭債。」'},
@@ -1529,7 +1530,7 @@ const JOBS=[
  ,{k:'persimmon',w:240,cw:0,ss:2,n:'曬柿餅',sta:0,sec:240,base:180,d:'柿子削皮掛在屋簷曬，霜降之後比蜜還甜。',ok:()=>yearN()>=2&&season()===2,need:'秋天限定・第二年起',use:()=>(S.inv.fruit||0)>=6||S.money>=Math.round(60*eco()),useT:()=>'鮮果 6 斤（有 '+(S.inv.fruit||0)+'），沒有就用 '+fmt(Math.round(60*eco()))+' 買柿',pay:()=>{if((S.inv.fruit||0)>=6)S.inv.fruit-=6;else pay(Math.round(60*eco()))}}
  ,{k:'snow',w:60,cw:0,winter:1,ss:3,n:'掃雪挑炭',sta:3,sec:60,base:30,d:'落雪天，替鎮上人家掃門前雪、挑炭上門。',ok:()=>season()===3,need:'冬天限定'}
  ,{k:'yam',w:85,cw:0,winter:1,ss:3,n:'街口賣烤番薯',sta:2,sec:90,base:45,d:'寒風裏一爐熱烘烘的烤番薯，一出爐就搶光。',ok:()=>season()===3,need:'冬天限定',use:()=>(S.inv.sp||0)>=5,useT:()=>'番薯 5 斤（有 '+(S.inv.sp||0)+'）',pay:()=>{S.inv.sp-=5}}
- ,{k:'ice',w:150,cw:0,winter:1,ss:3,n:'鑿冰捕魚',sta:5,sec:150,base:80,risk:1,d:'在結冰的蘆塘河鑿個洞落網，冬魚最肥。',ok:()=>season()===3&&S.lv.river>=3,need:'冬天限定・蘆塘河 3 級',roll:()=>Math.random()<.15?['冰面太薄，空手而回',0]:null,fx:()=>{const q=Math.min(4,Math.max(0,invCap()-invN()));if(q)S.inv.fish=(S.inv.fish||0)+q;return q?'鯽魚 +'+q+' 斤':''}}
+ ,{k:'ice',w:150,cw:0,winter:1,ss:3,n:'鑿冰捕魚',sta:5,sec:150,base:80,risk:1,d:'在結冰的蘆塘河鑿個洞落網，冬魚最肥。',ok:()=>season()===3&&S.lv.river>=3,need:'冬天限定・蘆塘河 3 級',roll:()=>Math.random()<.15?['冰面太薄，空手而回',0]:null,fx:()=>{const q=Math.min(4,Math.max(0,invCap()-invN()));if(q)S.inv.fish=(S.inv.fish||0)+q;return q?'鯽魚 +'+q+' 條':''}}
  ,{k:'cake',w:230,cw:0,winter:1,ss:3,n:'蒸年糕',sta:0,sec:240,base:200,d:'用自家稻穀磨粉蒸年糕，年晚家家戶戶都要。',ok:()=>yearN()>=2&&season()===3,need:'冬天限定・第二年起',use:()=>(S.inv.rc||0)>=6,useT:()=>'稻穀 6 斤（有 '+(S.inv.rc||0)+'）',pay:()=>{S.inv.rc-=6},mul:()=>doy()>=100?1.5:1}
  ,{k:'chunlian',w:260,cw:20,winter:1,ss:3,n:'寫揮春',sta:0,sec:180,base:160,cost:20,d:'沈先生教你寫字，年晚擺檔寫揮春對聯。越近除夕越好賣。',ok:()=>yearN()>=2&&season()===3&&rl('shen')>=2,need:'冬天限定・第二年起・沈硯之 2 級',mul:()=>doy()>=100?1.6:1}
 ];
@@ -1870,7 +1871,7 @@ function start(s,isNew){
 $('#btnNew').onclick=()=>{start(fresh('小花'),true);save()};
 $('#btnLoad').onclick=()=>start(old,false);
 /* ---------- 自動更新 ---------- */
-const VER='202611291713';let verBusy=false,verAt=0;
+const VER='202611291728';let verBusy=false,verAt=0;
 async function checkVer(manual){if(verBusy||Date.now()-verAt<60000||location.protocol==='file:')return;verBusy=true;verAt=Date.now();
  try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const j=await r.json();if(j.v&&j.v!==VER){try{S&&save()}catch(e){}try{toast('有新版本，正在更新……')}catch(e){}setTimeout(()=>{const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())},900)}else if(manual)toast('已經係最新版本：'+VER)}}catch(e){if(manual)toast('連唔到網絡，稍後再試')}verBusy=false}
 {const lv=document.getElementById('ldV');if(lv)lv.textContent='版本 '+VER}document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer()});setTimeout(checkVer,3000);setInterval(checkVer,10*60000);

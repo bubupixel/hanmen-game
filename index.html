@@ -1868,6 +1868,11 @@ function start(s,isNew){
 // 李婆婆看診後才可抓藥
 $('#btnNew').onclick=()=>{start(fresh('小花'),true);save()};
 $('#btnLoad').onclick=()=>start(old,false);
+/* ---------- 自動更新 ---------- */
+const VER='202611291623';let verBusy=false,verAt=0;
+async function checkVer(){if(verBusy||Date.now()-verAt<60000||location.protocol==='file:')return;verBusy=true;verAt=Date.now();
+ try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const j=await r.json();if(j.v&&j.v!==VER){try{S&&save()}catch(e){}try{toast('有新版本，正在更新……')}catch(e){}setTimeout(()=>{const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())},900)}}}catch(e){}verBusy=false}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer()});setTimeout(checkVer,3000);setInterval(checkVer,10*60000);
 setInterval(tick,250);
 // 看過李婆婆事件即可抓藥
 EV.li[1].fx=()=>{S.f.liSeen=1};

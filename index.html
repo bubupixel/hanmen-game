@@ -1132,7 +1132,7 @@ const RECIPES={
  quilt:{n:'縫繡花被',in:{cloth:2,embr:2},q:1,sec:360,lv:18,d:'土布做底、阿娘繡品做面，嫁妝必備'},
  gift:{n:'包年禮盒',in:{dryfish:1,preserve:1,wine:1},q:1,sec:180,lv:22,d:'魚乾、果脯、米酒一盒，年晚送禮最體面'}
 };
-const wsSlots=()=>Math.min(4,1+Math.floor(S.lv.workshop/6));
+const wsSlots=()=>Math.min(6,2+Math.floor(S.lv.workshop/4))+(S.yard>=7?1:0);
 const wsSec=r=>Math.round((S.f.taoWork?.9:1)*RECIPES[r].sec/(1+.1*S.lv.workshop)/(1+.15*nDuty('ws'))/(r==='cloth'&&hasF('loom')?1.2:1));
 const rcpOk=r=>S.yard>=3&&S.lv.workshop>=RECIPES[r].lv;
 const hasIn=r=>Object.entries(RECIPES[r].in).every(([k,n])=>(S.inv[k]||0)>=n);
@@ -1141,7 +1141,7 @@ function finishWs(){if(!S.ws||!S.ws.length)return;const now=Date.now();let done=
   if(done.length)setTimeout(autoWs,0);for(const w of done){const R_=RECIPES[w.r];S.inv[w.r]=(S.inv[w.r]||0)+R_.q;toast('作坊：'+R_.n+'好了，'+CROPS[w.r].n+' +'+R_.q);snd('coin')}}
 function wsStart(r){if(!rcpOk(r)||!hasIn(r)||S.ws.length>=wsSlots())return false;for(const [k,n] of Object.entries(RECIPES[r].in))S.inv[k]-=n;const now=Date.now();S.ws.push({r,start:now,end:now+wsSec(r)*1000});return true}
 function wsCard(){if(S.yard<3)return '';const now=Date.now();
-  return `<div class="card" style="box-shadow:inset 4px 0 0 var(--grass)"><h3>${IC('cloth','hi')}加工<span class="tag">工位 ${S.ws.length}/${wsSlots()}</span></h3><p class="muted">將自己種的原料加工，成品值錢得多，也可以交鎮上訂單。作坊每升一級，加工快 10%；每 6 級多一個工位。</p>
+  return `<div class="card" style="box-shadow:inset 4px 0 0 var(--grass)"><h3>${IC('cloth','hi')}加工<span class="tag">工位 ${S.ws.length}/${wsSlots()}</span></h3><p class="muted">將自己種的原料加工，成品值錢得多，也可以交鎮上訂單。作坊每升一級，加工快 10%；一開始有 2 個工位，每 4 級多一個（最多 6 個）；院子 7 級再加 1 個。</p>
    ${S.ws.map(w=>{const p=Math.min(100,(now-w.start)/(w.end-w.start)*100),l=Math.max(0,Math.ceil((w.end-now)/1000));return `<div class="goal"><span class="t"><b>${RECIPES[w.r].n}</b>・剩 ${l} 秒<div class="bar" style="height:8px;margin-top:3px"><u style="width:${p}%"></u></div></span></div>`}).join('')}
    ${Object.keys(RECIPES).map(r=>{const R_=RECIPES[r],ok=rcpOk(r);return `<div class="goal${ok?'':' lock'}">${IC(r,'gi')}<span class="t"><b>${R_.n}</b>→ ${CROPS[r].n} ×${R_.q}${R_.d?' <span class="muted" style="font-size:12px">'+R_.d+'</span>':''}<br><span class="muted">${ok?inTxt(r)+'・'+wsSec(r)+' 秒・成品每件約 '+fmtM(sellP(r,true)):'作坊 '+R_.lv+' 級解鎖'}</span></span>${ok?`<button class="btn" data-ws="${r}" style="min-height:40px" ${hasIn(r)&&S.ws.length<wsSlots()?'':'disabled'}>開工</button>`:''}</div>`}).join('')}
    <p class="muted">${rcpOk('cloth')?'沒有棉花？安平鎮雜貨鋪買得到，但自己種便宜得多。':''}</p></div>`}
@@ -1887,7 +1887,7 @@ function fxLoop(ts){requestAnimationFrame(fxLoop);const dt=Math.min(.05,(ts-(FX.
 function fxInit(){FX.cv=$('#fx');if(!FX.cv)return;if(matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;FX.ctx=FX.cv.getContext('2d');fxResize();addEventListener('resize',fxResize);requestAnimationFrame(fxLoop)}
 fxInit();
 /* ---------- 自動更新 ---------- */
-const VER='202611292000';let verBusy=false,verAt=0;
+const VER='202611292010';let verBusy=false,verAt=0;
 async function checkVer(manual){if(verBusy||Date.now()-verAt<60000||location.protocol==='file:')return;verBusy=true;verAt=Date.now();
  try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const j=await r.json();if(j.v&&j.v!==VER){try{S&&save()}catch(e){}try{toast('有新版本，正在更新……')}catch(e){}setTimeout(()=>{const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())},900)}else if(manual)toast('已經係最新版本：'+VER)}}catch(e){if(manual)toast('連唔到網絡，稍後再試')}verBusy=false}
 {const lv=document.getElementById('ldV');if(lv)lv.textContent='版本 '+VER}document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer()});setTimeout(checkVer,3000);setInterval(checkVer,10*60000);

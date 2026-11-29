@@ -1658,8 +1658,9 @@ function openBook(){reopen=openBook;
 }
 function openSet(){reopen=openSet;
   panel('設定',`<div class="card"><h3>存檔</h3><p class="muted">${CLOUD?(cloudOk===false?'雲端存檔暫時連不上，進度先存在這部手機，連上後會自動補存。':'已開啟自動雲端存檔：每 15 秒，以及離開遊戲時自動存一次。換手機或重開 App 都能接著玩。'+(cloudAt?'<br>上次雲端存檔：'+new Date(cloudAt).toLocaleTimeString('zh-HK',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'')):'雲端存檔連不上（可能未登入），進度只存在這個瀏覽器。'}</p><button class="btn" id="csave" ${CLOUD?'':'disabled'}>立即存檔</button></div><div class="card"><h3>聲音</h3><div class="row"><button class="btn ${AU.music?'':'wood'}" id="tm">音樂：${AU.music?'開':'關'}</button><button class="btn ${AU.fx?'':'wood'}" id="tf">音效：${AU.fx?'開':'關'}</button></div><p class="muted">背景音樂以古箏、竹笛與鳥鳴即時合成。</p></div><div class="card"><h3>存檔碼</h3><p class="muted">備用方法：複製存檔碼，貼到另一部裝置。</p><div class="row"><button class="btn wood" id="ex">複製存檔碼</button><button class="btn wood" id="im">貼上存檔碼</button></div><div id="io"></div></div>
+   <div class="card"><h3>版本</h3><div class="kv"><div><span>遊戲版本</span><b>${VER}</b></div></div><button class="btn wood" id="vchk">檢查更新</button></div>
    <div class="card"><h3>重新開始</h3><button class="btn red" id="rs">放棄存檔，從頭開始</button><div id="rsc"></div></div>`,s=>{
-   s.querySelector('#csave').onclick=async()=>{save();cloudAt=0;await cloudSave();toast(cloudOk?'已存檔':'存檔失敗，稍後會再試');openSet()};
+   s.querySelector('#vchk').onclick=()=>{verAt=0;toast('檢查中……');checkVer(true)};s.querySelector('#csave').onclick=async()=>{save();cloudAt=0;await cloudSave();toast(cloudOk?'已存檔':'存檔失敗，稍後會再試');openSet()};
    s.querySelector('#tm').onclick=()=>{auInit();setMusic(!AU.music);openSet()};s.querySelector('#tf').onclick=()=>{auInit();setFx(!AU.fx);openSet();snd('click')};
    s.querySelector('#ex').onclick=()=>{save();const c=btoa(unescape(encodeURIComponent(JSON.stringify(S))));s.querySelector('#io').innerHTML='<textarea readonly>'+c+'</textarea>';try{navigator.clipboard.writeText(c).then(()=>toast('已複製'),()=>{})}catch(e){}};
    s.querySelector('#im').onclick=()=>{const io=s.querySelector('#io');io.innerHTML='<textarea id="it" placeholder="貼上存檔碼"></textarea><button class="btn" id="ig">讀取</button>';io.querySelector('#ig').onclick=()=>{try{const x=JSON.parse(decodeURIComponent(escape(atob(io.querySelector('#it').value.trim()))));if(x.v!==2)throw 0;S=x;S.last=Date.now();save();closePanel();toast('讀取成功')}catch(e){toast('存檔碼不正確')}}};
@@ -1869,9 +1870,9 @@ function start(s,isNew){
 $('#btnNew').onclick=()=>{start(fresh('小花'),true);save()};
 $('#btnLoad').onclick=()=>start(old,false);
 /* ---------- 自動更新 ---------- */
-const VER='202611291623';let verBusy=false,verAt=0;
-async function checkVer(){if(verBusy||Date.now()-verAt<60000||location.protocol==='file:')return;verBusy=true;verAt=Date.now();
- try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const j=await r.json();if(j.v&&j.v!==VER){try{S&&save()}catch(e){}try{toast('有新版本，正在更新……')}catch(e){}setTimeout(()=>{const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())},900)}}}catch(e){}verBusy=false}
+const VER='202611291626';let verBusy=false,verAt=0;
+async function checkVer(manual){if(verBusy||Date.now()-verAt<60000||location.protocol==='file:')return;verBusy=true;verAt=Date.now();
+ try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const j=await r.json();if(j.v&&j.v!==VER){try{S&&save()}catch(e){}try{toast('有新版本，正在更新……')}catch(e){}setTimeout(()=>{const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())},900)}else if(manual)toast('已經係最新版本：'+VER)}}catch(e){if(manual)toast('連唔到網絡，稍後再試')}verBusy=false}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer()});setTimeout(checkVer,3000);setInterval(checkVer,10*60000);
 setInterval(tick,250);
 // 看過李婆婆事件即可抓藥

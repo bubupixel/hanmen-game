@@ -1918,7 +1918,7 @@ function fxLoop(ts){requestAnimationFrame(fxLoop);const dt=Math.min(.05,(ts-(FX.
 function fxInit(){FX.cv=$('#fx');if(!FX.cv)return;if(matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;FX.ctx=FX.cv.getContext('2d');fxResize();addEventListener('resize',fxResize);requestAnimationFrame(fxLoop)}
 fxInit();
 /* ---------- 自動更新 ---------- */
-const VER='202611291844';let verBusy=false,verAt=0;
+const VER='202611291847';let verBusy=false,verAt=0;
 async function checkVer(manual){if(verBusy||Date.now()-verAt<60000||location.protocol==='file:')return;verBusy=true;verAt=Date.now();
  try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const j=await r.json();if(j.v&&j.v!==VER){try{S&&save()}catch(e){}try{toast('有新版本，正在更新……')}catch(e){}setTimeout(()=>{const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())},900)}else if(manual)toast('已經係最新版本：'+VER)}}catch(e){if(manual)toast('連唔到網絡，稍後再試')}verBusy=false}
 {const lv=document.getElementById('ldV');if(lv)lv.textContent='版本 '+VER}document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer()});setTimeout(checkVer,3000);setInterval(checkVer,10*60000);

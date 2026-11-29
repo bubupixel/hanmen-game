@@ -378,6 +378,11 @@ body{font-family:"Noto Serif TC","Noto Serif CJK TC","Songti TC",serif}
 
 #fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #wxTint{position:absolute;inset:0;pointer-events:none;transition:background 1.2s linear}
+
+#goalChip{display:flex;align-items:center;gap:6px;font-size:12px;color:#f3d98e;background:linear-gradient(rgba(58,20,16,.92),rgba(36,16,12,.92));border:1px solid #d4ac5a;border-radius:3px;padding:0 6px;min-height:20px;overflow:hidden;position:relative;width:100%;font-family:inherit;text-align:left}
+#goalChip u{position:absolute;left:0;top:0;bottom:0;background:rgba(212,172,90,.28);text-decoration:none}
+#goalChip span{position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#goalChip.ok{background:linear-gradient(rgba(52,112,78,.95),rgba(32,78,52,.95));color:#fff3c8;animation:glow 1.4s ease-in-out infinite}
 </style>
 </head>
 <body>
@@ -389,7 +394,7 @@ body{font-family:"Noto Serif TC","Noto Serif CJK TC","Songti TC",serif}
     <div class="mid">
       <div class="money"><span class="coin" aria-hidden="true"></span><span id="money">12 文</span><span id="rate">0/秒</span></div>
       <div class="bonus">所有收益加成<b id="bonus">+0%</b></div>
-      <div class="stat"><div id="buff" hidden></div><button id="jobChip" hidden></button></div>
+      <div class="stat"><div id="buff" hidden></div><button id="jobChip" hidden></button><button id="goalChip" hidden></button></div>
     </div>
     <div class="rightcol">
       <div class="cal" aria-label="日曆"><div class="top" id="calTop">春・日曆</div><div class="d">第 <b id="day">1</b> 天</div><div class="tm"><u id="dayBar"></u><span id="clock">06:00</span></div></div>
@@ -499,7 +504,7 @@ const SEAS=['春','夏','秋','冬'];
 const doy=()=>(S.day-1)%112+1,season=()=>Math.floor((doy()-1)/28),yearN=()=>Math.floor((S.day-1)/112)+1;
 const FEST={20:['qingming','清明'],33:['duanwu','端午'],50:['qixi','七夕'],71:['zhongqiu','中秋'],81:['chongyang','重陽'],98:['dongzhi','冬至'],112:['chuxi','除夕']};
 const SEASF=[1,1.1,1.3,.6];
-function gMult(){return chaMult()*(S.f.school?1.04:1)*homeMult()*(S.f.truth===2?1.1:S.f.truth===1?1.05:1)*(setDone('relic')?1.05:1)*(hasT('abacus')?1.05:1)*(S.f.tool?1.05:1)*(S.f.blessing?1.05:1)*(S.sickDay===S.day?.9:1)*(1+.1*S.house)*(1+.1*(S.yard-1))*(1+.03*(rl('shen')-1))*(momOk()?1.15:1)*(S.hungry?.8:1)*(buffOn()?1.3:1)}
+function gMult(){return (1+.15*(S.legacy||0))*chaMult()*(S.f.school?1.04:1)*homeMult()*(S.f.truth===2?1.1:S.f.truth===1?1.05:1)*(setDone('relic')?1.05:1)*(hasT('abacus')?1.05:1)*(S.f.tool?1.05:1)*(S.f.blessing?1.05:1)*(S.sickDay===S.day?.9:1)*(1+.1*S.house)*(1+.1*(S.yard-1))*(1+.03*(rl('shen')-1))*(momOk()?1.15:1)*(S.hungry?.8:1)*(buffOn()?1.3:1)}
 function facMult(k){return k==='field'?(1+.15*(rl('zhang')-1))*SEASF[season()]*(S.f.hoe?1.1:1):k==='mountain'?(1+.15*(rl('lu')-1))*(S.f.luHunt?1.1:1):1}
 const TOOLS=[
  {k:'basket',n:'新竹背簍',y:1,c:120,d:'採藥收入 +30%'},
@@ -577,6 +582,20 @@ const GOALS=[
  ['在安平鎮買一件工具',()=>Object.keys(S.tools||{}).length>=1,200],['請第一個長工',()=>hands()>=1,500],['任一人物升到 3 級',()=>Object.values(S.rel).some(r=>r.lv>=3),2000],['後山升到 12 級',()=>S.lv.mountain>=12,5000],
  ['蓋起三合院',()=>S.house>=4,20000],['院子升到 5 級',()=>S.yard>=5,60000],['古茶園升到 1 級',()=>S.lv.tea>=1,80000],['買齊所有工具',()=>TOOLS.every(t=>hasT(t.k)),150000],['古茶園升到 10 級',()=>S.lv.tea>=10,400000],['開設楊家茶號',()=>S.ts.open,100000],['賣出第一斤貢茶',()=>(S.ts.soldG||0)>=1,300000],['院子升到 6 級',()=>S.yard>=6,500000],['累計賺 1 萬兩',()=>S.earned>=1e7,1000000],['完成第一件鄉里善舉',()=>chaN()>=1,800000],['院子升到 7 級',()=>S.yard>=7,2000000],['院子升到 8 級',()=>S.yard>=8,6000000],['院子升到 9 級',()=>S.yard>=9,20000000]];
 const goalDone=()=>S.goal<GOALS.length&&GOALS[S.goal][1]();
+function goalProg(g){const t=g[0];let m;
+ const LV={'蘆塘河':'river','種植':'field','養殖':'coop','作坊':'workshop','後山':'mountain','古茶園':'tea'};
+ if(m=t.match(/^(.+)升到 (\d+) 級$/)){const k=m[1],n=+m[2];if(k==='院子')return [S.yard,n];if(LV[k])return [S.lv[LV[k]],n];if(k==='楊家茶號')return [S.ts.lv,n]}
+ if(m=t.match(/採藥 (\d+) 次/))return [S.taps,+m[1]];
+ if(m=t.match(/撿東西 (\d+) 次/))return [S.picked||0,+m[1]];
+ if(m=t.match(/收集 (\d+) 件家珍/))return [Object.keys(S.tr||{}).length,+m[1]];
+ if(m=t.match(/^還王家 (\d+) 文/))return [S.debt,+m[1]];
+ if(t==='還清首期 500 文')return [S.debt,500];
+ if(t==='累計賺 1 萬兩')return [S.earned,1e7];
+ return null}
+function goalHud(show){const c=$('#goalChip');if(!c)return;const g=GOALS[S.goal];if(!show||!g){c.hidden=true;return}c.hidden=false;
+ if(goalDone()){c.className='ok';c.innerHTML='<span>✓ 目標完成：'+g[0]+'・按此領 '+fmt(g[2])+'</span>';return}
+ c.className='';const pr=goalProg(g);const pct=pr?Math.min(100,pr[0]/pr[1]*100):0;
+ c.innerHTML=`<u style="width:${pct}%"></u><span>◎ 下一步：${g[0]}${pr&&pr[1]<1e6?'（'+Math.floor(Math.min(pr[0],pr[1]))+'/'+pr[1]+'）':''}・獎 ${fmt(g[2])}</span>`}
 
 /* ---------- 劇情 ---------- */
 const STORY=[
@@ -707,6 +726,7 @@ function settleDue(goal){if(goal===500)S.stage1=true;else S.stage2=true}
 let dlg=null;
 function queue(id){if(!S.queue.includes(id)&&(id==='quest'||!S.seen.includes(id)))S.queue.push(id)}
 function runQueue(){if(dlg||!S.queue.length)return;const id=S.queue.shift();
+  if(id==='__away'){return showDlg([{s:'me',t:S.f.awayTxt||''}],0)}
   if(id.startsWith('rnd_')){const r=RND.find(x=>'rnd_'+x.id===id);if(r)return showDlg(r.p(),0);return runQueue()}
   if(id.startsWith('fest_')){const k=id.split('_')[1];if(!S.seen.includes('f_'+k))S.seen.push('f_'+k);return showDlg(FESTEV[k],0)}
   if(id.startsWith('ts_')&&!EV[id]){const e=TSEV.find(x=>'ts_'+x.id===id);if(e)return showDlg([{t:e.t,ch:e.ch,...(['undercut','rumor'].includes(e.id)?{cg:'cg_fusheng',np:1}:{})}],0);return runQueue()}
@@ -922,8 +942,11 @@ function openFac(k){if(k==='tea')return openTs();reopen=()=>openFac(k);
         <div class="bar" style="margin:6px 0"><u style="width:${Math.min(100,invN()/invCap()*100)}%"></u></div>
         <p class="muted" style="margin:4px 0 8px;line-height:1.9">${Object.keys(S.inv).filter(k=>CROPS[k]&&S.inv[k]>0).sort((a,b)=>S.inv[b]-S.inv[a]).map(k=>IC(k)+CROPS[k].n+' '+S.inv[k]).join('　')||'倉庫空空如也。'}</p>
         <button class="btn wood" id="toStoreY">${IC('barn','bi')}打開倉庫・米缸</button></div>
+      ${S.yard>=9?`<div class="card" style="box-shadow:inset 4px 0 0 #d4ac5a"><h3>傳家・再起一代<span class="tag">第 ${(S.legacy||0)+1} 代</span></h3><p class="muted">家業已經圓滿。可以把楊家的家業傳給下一代，從十二文錢重新開始，再走一次翻身路。</p><ul class="conds"><li class="ok">保留：家珍錄全部家珍（套裝加成照計）</li><li class="ok">永久加成：所有收益 +15%（每傳一代疊加，現在 +${15*(S.legacy||0)}%）</li><li>重置：金錢、田地、設施、院子、人情、劇情</li></ul><button class="btn" id="legacy">傳家，重新開始</button><div id="legacyC"></div></div>`:''}
       <div class="card"><h3>九階家業</h3><p class="muted">${YARDN.slice(1).map((n,i)=>i+1<=S.yard?'<b>'+n+'</b>':n).join(' → ')}</p></div>`,s=>{
       s.querySelector('#toStoreY').onclick=()=>openStore();
+      const lg=s.querySelector('#legacy');if(lg)lg.onclick=()=>{const c=s.querySelector('#legacyC');c.innerHTML='<p class="muted" style="color:var(--red)">確定？目前的家業會全部交給下一代，不能反悔。</p><div class="row"><button class="btn wood" id="lgNo">再想想</button><button class="btn" id="lgYes">確定傳家</button></div>';
+        c.querySelector('#lgNo').onclick=()=>{c.innerHTML=''};c.querySelector('#lgYes').onclick=()=>{const n=fresh(S.given);n.tr={...S.tr};n.legacy=(S.legacy||0)+1;closePanel();snd('up');start(n,true);save();toast('第 '+(n.legacy+1)+' 代・所有收益 +'+15*n.legacy+'%')}};
       const yu=s.querySelector('#yu');if(yu)yu.onclick=()=>{if(!yardReady())return;snd('up');S.yard++;log('院子升到 '+S.yard+' 級・'+YARDN[S.yard]+'。');queue('y'+S.yard);closePanel();runQueue()};
     });return}
   if(k==='village'){
@@ -1590,9 +1613,9 @@ function finishJobs(){
 }
 function jobHud(){
   const c=$('#jobChip');const js=S.jobs||[];
-  if(!js.length){c.hidden=true;$('#jobDot').hidden=!(S.sta>0&&JOBS.some(j=>jobState(j)==='ok'&&S.sta>=j.sta&&S.money>=jobCost(j)));return}
+  if(!js.length){c.hidden=true;goalHud(true);$('#jobDot').hidden=!(S.sta>0&&JOBS.some(j=>jobState(j)==='ok'&&S.sta>=j.sta&&S.money>=jobCost(j)));return}
   const J=js[0],j=JOBS.find(x=>x.k===J.k),left=Math.max(0,Math.ceil((J.end-Date.now())/1000)),pct=Math.min(100,(Date.now()-J.start)/(J.end-J.start)*100);
-  $('#jobDot').hidden=true;c.hidden=false;c.innerHTML=`<u style="width:${pct}%"></u><span>${j.n}${js.length>1?' 等 '+js.length+' 件':''}・${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}</span>`;
+  goalHud(false);$('#jobDot').hidden=true;c.hidden=false;c.innerHTML=`<u style="width:${pct}%"></u><span>${j.n}${js.length>1?' 等 '+js.length+' 件':''}・${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}</span>`;
 }
 function openJobs(){reopen=openJobs;
   const run=S.jobs||[];
@@ -1698,7 +1721,7 @@ function tick(){
   refAcc+=dt;if(refAcc>1.5){refAcc=0;if(curPanel&&reopen&&!panelBusy&&curPanel.auto)refresh()}
 }
 let panelBusy=false;
-function offline(sec){const s=Math.min(sec,OFF_CAP),g=income()*s*.2;if(S.ts&&S.ts.open&&S.lv.tea)S.ts.leaf=Math.min(leafCap(),S.ts.leaf+leafRate()*s);if(g>=1&&sec<60){earn(g);return}if(g>=1){earn(g);showDlg([{c:'me',t:'你離開了 '+(sec>=3600?Math.floor(sec/3600)+' 小時 ':'')+Math.floor(sec%3600/60)+' 分鐘。\n這段時間田裏、河裏照樣有收成：'+fmt(g)+'。<span class="tip">離線收入只有平時兩成，最多計 1 小時（約 3 日產量）。</span>'}],0)}}
+function offline(sec,quiet){const s=Math.min(sec,OFF_CAP),g=income()*s*.2;if(S.ts&&S.ts.open&&S.lv.tea)S.ts.leaf=Math.min(leafCap(),S.ts.leaf+leafRate()*s);if(quiet){if(g>0)earn(g);return g}if(g>=1&&sec<60){earn(g);return}if(g>=1){earn(g);showDlg([{c:'me',t:'你離開了 '+(sec>=3600?Math.floor(sec/3600)+' 小時 ':'')+Math.floor(sec%3600/60)+' 分鐘。\n這段時間田裏、河裏照樣有收成：'+fmt(g)+'。<span class="tip">離線收入只有平時兩成，最多計 1 小時（約 3 日產量）。</span>'}],0)}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S)save()});
 
 /* ---------- 顯示 ---------- */
@@ -1829,7 +1852,7 @@ document.addEventListener('visibilitychange',()=>{if(!AU.ctx)return;if(document.
 
 /* ---------- 啟動 ---------- */
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{if(NAVON===b.dataset.p&&!$('#sheet').hidden)return closePanel();NAVP=b.dataset.p;({job:openJobs,rel:openRel,yard:()=>openFac('yard'),book:openBook,set:openSet}[b.dataset.p]())});
-$('#goalBtn').onclick=openGoals;$('#trBtn').onclick=openTr;$('#restBtn').onclick=openRest;$('#jobChip').onclick=openJobs;$('#sndBtn').onclick=()=>{auInit();setMusic(!AU.music)};$('#storyBtn').onclick=openStory;
+$('#goalBtn').onclick=openGoals;$('#goalChip').onclick=openGoals;$('#trBtn').onclick=openTr;$('#restBtn').onclick=openRest;$('#jobChip').onclick=openJobs;$('#sndBtn').onclick=()=>{auInit();setMusic(!AU.music)};$('#storyBtn').onclick=openStory;
 $('#sheet').addEventListener('pointerdown',()=>{panelBusy=true});$('#sheet').addEventListener('pointerup',()=>{setTimeout(()=>panelBusy=false,600)});
 window.addEventListener('resize',layout);
 setImg($('#titleImg'),$('#titleFb'),'title');
@@ -1852,8 +1875,15 @@ function start(s,isNew){
   S=s;$('#title').hidden=true;auInit();buildMap();layout();$('#sndBtn').setAttribute('aria-pressed',AU.music);
   setAva();
   
-  if(!isNew){const away=(Date.now()-S.last)/1000;if(away>10)offline(away)}
-  finishJobs();
+  let rep=null;
+  if(!isNew){const away=(Date.now()-S.last)/1000;if(away>=90){rep={away,m:S.money,inv:{...S.inv},leaf:S.ts?S.ts.leaf:0,jobs:(S.jobs||[]).filter(j=>j.end<=Date.now()).map(j=>j.k),ws:(S.ws||[]).filter(w=>w.end<=Date.now()).map(w=>w.r)};offline(away,true)}else if(away>10)offline(away)}
+  finishJobs();if(rep)finishWs();
+  if(rep){const L=[],dm=S.money-rep.m,h=Math.floor(rep.away/3600),mi=Math.floor(rep.away%3600/60);
+    if(dm>=1)L.push('💰 收入 '+fmt(dm));
+    const cnt={};rep.jobs.forEach(k=>cnt[k]=(cnt[k]||0)+1);for(const k in cnt){const j=JOBS.find(x=>x.k===k);if(j)L.push('🧺 活計「'+j.n+'」做完了'+(cnt[k]>1?' ×'+cnt[k]:''))}
+    for(const k in S.inv){const d=(S.inv[k]||0)-(rep.inv[k]||0);if(d>0&&CROPS[k])L.push((rep.ws.includes(k)?'🏭 作坊做好 ':'📦 ')+CROPS[k].n+' +'+d+' '+un(k))}
+    if(S.ts&&S.ts.open&&S.ts.leaf-rep.leaf>=1)L.push('🍃 古茶園採了茶青 '+Math.floor(S.ts.leaf-rep.leaf)+' 斤');
+    if(L.length)S.queue.unshift('__away');S.f.awayTxt='你離開了 '+(h?h+' 小時 ':'')+mi+' 分鐘。家裏沒有停下來：\n'+L.join('\n')+'<span class="tip">離線收入是平時的兩成，最多計 1 小時。</span>'}
   lastTick=Date.now();render();tryImg('map_lv'+Math.min(9,S.yard),()=>runQueue());
 }
 // 李婆婆看診後才可抓藥
@@ -1889,7 +1919,7 @@ function fxLoop(ts){requestAnimationFrame(fxLoop);const dt=Math.min(.05,(ts-(FX.
 function fxInit(){FX.cv=$('#fx');if(!FX.cv)return;if(matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;FX.ctx=FX.cv.getContext('2d');fxResize();addEventListener('resize',fxResize);requestAnimationFrame(fxLoop)}
 fxInit();
 /* ---------- 自動更新 ---------- */
-const VER='202611292020';let verBusy=false,verAt=0;
+const VER='202611292049';let verBusy=false,verAt=0;
 async function checkVer(manual){if(verBusy||Date.now()-verAt<60000||location.protocol==='file:')return;verBusy=true;verAt=Date.now();
  try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const j=await r.json();if(j.v&&j.v!==VER){try{S&&save()}catch(e){}try{toast('有新版本，正在更新……')}catch(e){}setTimeout(()=>{const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())},900)}else if(manual)toast('已經係最新版本：'+VER)}}catch(e){if(manual)toast('連唔到網絡，稍後再試')}verBusy=false}
 {const lv=document.getElementById('ldV');if(lv)lv.textContent='版本 '+VER}document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer()});setTimeout(checkVer,3000);setInterval(checkVer,10*60000);

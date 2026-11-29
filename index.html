@@ -34,8 +34,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .ava{width:62px;height:62px;border:3px solid var(--line);border-radius:6px;background:#d8b98a;overflow:hidden;position:relative;box-shadow:inset 0 0 0 2px #f2d9a8}
 .ava img{width:100%;height:100%;object-fit:cover}
 .ava b{position:absolute;inset:0;display:grid;place-items:center;font-size:30px;color:var(--wood-d)}
-.goalbtn{display:grid;justify-items:center;margin-top:4px;color:#fff3d6;font-weight:700;font-size:13px;text-shadow:0 1px 0 #000}
-.goalbtn i{font-style:normal;display:grid;place-items:center;width:34px;height:34px;border-radius:6px;background:#efe1c2;border:2px solid var(--line);color:var(--wood);font-size:18px;position:relative}
+
+
 .dot{position:absolute;top:-5px;right:-5px;width:12px;height:12px;border-radius:50%;background:var(--red);border:2px solid #fff3d6}
 .mid{display:grid;gap:4px}
 .money{display:flex;align-items:center;gap:6px;background:var(--paper);border:3px solid var(--line);border-radius:6px;padding:2px 8px;min-height:36px}
@@ -62,24 +62,24 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .cal .tm{position:relative;height:16px;margin:2px 4px 4px;background:#cdbb92;border-radius:3px;overflow:hidden;font-size:11px;line-height:16px;font-weight:700}
 .cal .tm u{position:absolute;inset:0 auto 0 0;background:#7fb44c;text-decoration:none}
 .cal .tm span{position:relative}
-.storybtn{display:grid;justify-items:center;font-size:12px;font-weight:700;color:#fff3d6;text-shadow:0 1px 0 #000;position:relative}
-.sndbtn i{position:relative}
-.qcard{display:grid;gap:6px;padding:10px;border:2px solid var(--line);border-radius:6px;background:#fff7e6}
-.qcard .hd{display:flex;gap:8px;align-items:center}.qcard .hd img{width:40px;height:40px;border-radius:50%;border:2px solid var(--line);object-fit:cover;background:#d8b98a}
+
+
+
+
 .tgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .titem{border:2px solid var(--line);border-radius:6px;padding:8px 4px;text-align:center;background:#fbf4e2;display:grid;gap:2px;justify-items:center}
 .titem i{font-style:normal;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:2px solid var(--line);font-size:20px;font-weight:900;color:#fff6dc;text-shadow:0 1px 0 var(--line)}
 .titem b{font-size:13.5px}.titem small{display:none;font-size:11.5px;color:var(--ink2);line-height:1.3}
 .titem.open small,.titem.no small{display:block}
 .titem.no{opacity:.45}.titem.no i{background:#bba78a!important}
-.sndbtn{display:grid;justify-items:center;margin-top:4px;color:#fff3d6;font-weight:700;font-size:13px;text-shadow:0 1px 0 #000}.sndbtn i{font-style:normal;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#efe1c2;border:2px solid var(--line);color:var(--wood);font-size:16px}.sndbtn[aria-pressed=false] i{opacity:.45;text-decoration:line-through}
+
 #restBtn{position:absolute;z-index:3;right:10px;bottom:calc(80px + env(safe-area-inset-bottom,0px));display:grid;justify-items:center;padding:4px 14px;min-height:46px;border-radius:24px;border:3px solid var(--line);background:linear-gradient(#5a7aa0,#3d5a7c);color:#fff6dc;font-weight:700;font-size:15px;text-shadow:0 2px 0 var(--line);box-shadow:inset 0 2px 0 rgba(255,255,255,.3),0 3px 0 rgba(0,0,0,.35);line-height:1.15}
 #restBtn small{font-size:11px;font-weight:400}
 .pick{position:absolute;z-index:2;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;border:3px solid var(--line);display:grid;place-items:center;font-weight:900;font-size:19px;color:#3b2616;box-shadow:0 3px 0 rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.5);animation:pk 1.6s ease-in-out infinite,pin .35s ease both}
 .pick.coin2{background:radial-gradient(circle at 35% 35%,#fff2b0,#e7b544 60%,#b88420)}.pick.veg{background:radial-gradient(circle at 35% 35%,#d8f0b0,#7fb44c 60%,#4f7a2c);color:#fff;text-shadow:0 1px 0 #2b1d12}.pick.egg{background:radial-gradient(circle at 35% 35%,#fffaf0,#f0dcb8 60%,#c9a878)}.pick.herb{background:radial-gradient(circle at 35% 35%,#e8d0ff,#9a6ac8 60%,#5c3f8a);color:#fff;text-shadow:0 1px 0 #2b1d12}.pick.fish{background:radial-gradient(circle at 35% 35%,#d8f0ff,#6e9cc0 60%,#3d6484);color:#fff;text-shadow:0 1px 0 #2b1d12}
 .pick.fade{animation:pout .5s ease forwards}
 @keyframes pk{50%{transform:translate(-50%,-62%)}}@keyframes pin{from{transform:translate(-50%,-50%) scale(0)}}@keyframes pout{to{transform:translate(-50%,-120%) scale(.4);opacity:0}}
-.storybtn i{font-style:normal;width:34px;height:34px;border-radius:50%;background:#5c3f8a;border:2px solid var(--line);display:grid;place-items:center;color:#f0e4ff;font-size:16px}
+
 
 /* 地圖 */
 #stage{position:absolute;inset:0;overflow:hidden;background:#3b2616}
@@ -144,10 +144,10 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .bar{height:12px;border:2px solid var(--line);border-radius:6px;background:#e2d2ae;overflow:hidden}
 .bar u{display:block;height:100%;background:linear-gradient(#a8d870,#5f8b3a);text-decoration:none}
 .bar.pink u{background:linear-gradient(#f4a8b8,#d4627a)}
-.tap{position:relative;width:100%;min-height:120px;border-radius:10px;border:3px solid var(--line);background:radial-gradient(circle at 50% 40%,#9cc86a,#4f7a2c);color:#fff;font-size:30px;font-weight:700;text-shadow:0 3px 0 var(--grass-d),1px 0 0 var(--line),-1px 0 0 var(--line);box-shadow:inset 0 4px 0 rgba(255,255,255,.3),0 4px 0 rgba(0,0,0,.3)}
-.tap small{display:block;font-size:14px;text-shadow:0 1px 0 var(--grass-d)}
-.tap:active:not(:disabled){transform:scale(.97)}
-.tap:disabled{filter:grayscale(.8)}
+
+
+
+
 .relc{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px}
 .relc .pic{width:76px;height:76px;border:2px solid var(--line);border-radius:5px;background:#d8b98a;overflow:hidden;position:relative}
 .relc .pic img{width:100%;height:100%;object-fit:cover}
@@ -183,8 +183,8 @@ textarea{width:100%;min-height:80px;font:12px ui-monospace,Menlo,monospace;paddi
 #title .in{position:relative;z-index:1;display:grid;gap:12px}
 #title h1{margin:0;font-size:52px;line-height:1.05;letter-spacing:.1em;color:#fff6dc;text-shadow:0 4px 0 var(--line),2px 0 0 var(--line),-2px 0 0 var(--line)}
 #title p{margin:0;color:#f0dcb0;font-size:15.5px}
-.namerow{display:flex;gap:8px;align-items:center;color:#fff6dc}
-.namerow input{width:110px;font:inherit;font-size:17px;padding:8px;border:3px solid var(--line);border-radius:6px;background:var(--paper);-webkit-user-select:text;user-select:text}
+
+
 #toast{position:absolute;z-index:10;left:50%;top:calc(150px + env(safe-area-inset-top,0px));transform:translateX(-50%);display:grid;gap:6px;width:min(88%,380px);pointer-events:none}
 #sheet:not([hidden])~#toast{top:auto;bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 #toast div{background:rgba(43,29,18,.94);color:#fff6dc;border:2px solid var(--gold);padding:6px 12px;border-radius:6px;text-align:center;font-size:14.5px;animation:up .2s ease both}
@@ -523,8 +523,7 @@ const facCost=k=>Math.round(FAC[k].c0*Math.pow(FAC[k].g,S.lv[k]));
 const houseCost=()=>S.house>=5?Infinity:Math.round(HOUSE[S.house+1].c*(1-.05*(rl('tao')-1)));
 const upkeep=()=>Math.round(12*Math.pow(2,S.house)*(S.day&&season()===3?1.5:1));
 const stage=k=>{let n='';for(const [l,s] of FAC[k].st)if(S.lv[k]>=l)n=s;return n};
-const tapGain=()=>Math.max(Math.round(income()*2.5*R(.8,1.3)*(S.fuJob==='help'?1.1:1)),tapGain0());
-const tapGain0=()=>Math.max(1,Math.round((S.fuJob==='help'?1.1:1)*(2+S.lv.mountain*.2)*(setDone('wild')?1.25:1)*(1+.2*(rl('li')-1))*(hasT('basket')?1.3:1)*R(.8,1.3)*gMult()));
+
 const isMarket=d=>[1,5,9].includes(d%10);
 const giftCost=k=>20*rl(k)*rl(k);
 const debtGoal=()=>S.stage1?3000:500;
@@ -711,7 +710,6 @@ function runQueue(){if(dlg||!S.queue.length)return;const id=S.queue.shift();
   if(id.startsWith('rnd_')){const r=RND.find(x=>'rnd_'+x.id===id);if(r)return showDlg(r.p(),0);return runQueue()}
   if(id.startsWith('fest_')){const k=id.split('_')[1];if(!S.seen.includes('f_'+k))S.seen.push('f_'+k);return showDlg(FESTEV[k],0)}
   if(id.startsWith('ts_')&&!EV[id]){const e=TSEV.find(x=>'ts_'+x.id===id);if(e)return showDlg([{t:e.t,ch:e.ch,...(['undercut','rumor'].includes(e.id)?{cg:'cg_fusheng',np:1}:{})}],0);return runQueue()}
-  if(id==='quest'){const d=questDlg();return d?showDlg(d,0):runQueue()}
   if(id.startsWith('h_')){const k=id.slice(2);if(!S.seen.includes(id))S.seen.push(id);return showDlg(HEART[k],0)}
   if(!S.seen.includes(id)&&id!=='c_final')S.seen.push(id);showDlg(EV[id],0)}
 function showDlg(pages,i){dlg={pages,i};snd('story');renderDlg()}
@@ -877,7 +875,7 @@ function floatAt(x,y,t){if(!MB)return;const p=mp(x,y),e=mk('div','float',t);e.st
 
 /* ---------- 面板 ---------- */
 let curPanel=null;
-const PKEY_={};const PKEY={'種植':'field','蘆塘河':'river','後山':'mountain','養殖':'coop','作坊':'workshop','房子':'house','家業':'yard','村中':'village','安平鎮':'town'};
+const PKEY={'種植':'field','蘆塘河':'river','後山':'mountain','養殖':'coop','作坊':'workshop','房子':'house','家業':'yard','村中':'village','安平鎮':'town'};
 function bannerHtml(title){if(title==='楊家茶號'&&imgOk.cg_teashop)return '<div class="banner" style="background-image:url(img/cg_teashop.webp);background-size:cover;background-position:50% 40%"></div>';const k=PKEY[title],sg=SIGNS.find(x=>x.k===k),m=Math.min(9,S.yard);if(!sg||!imgOk['map_lv'+m])return '';const FOC={house:[22,56],yard:[68,64],village:[60,86],town:[22,88],field:[80,36],coop:[16,28],workshop:[48,28]};const fo=(S.yard>=4&&{house:[20,52],workshop:[50,36],coop:[18,34]}[k])||FOC[k]||[sg.x,sg.y];const f=1.9,x=fo[0]/100,y=Math.min(.92,fo[1]/100),bw=f,bh=f*1.777*(window.innerWidth||390)/118*(118/(window.innerWidth||390));const px=clamp((x*f-.5)/(f-1),0,1)*100;const ratio=f*1.777*((Math.min(window.innerWidth,540)-12)/118);const py=clamp((y*ratio-.5)/(ratio-1),0,1)*100;return `<div class="banner" style="background-image:url(img/map_lv${m}.webp);background-size:${f*100}% auto;background-position:${px.toFixed(1)}% ${py.toFixed(1)}%"><span>${k==='field'?SEAS[season()]+'季・'+Object.keys(CROPS).filter(c=>cropOk(c)&&inSeason(c)).map(c=>CROPS[c].n).join('、')+' 當造':''}</span></div>`}
 let NAVON=null,NAVP=null;function navMark(){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===NAVON))}
 function panel(title,html,after){const same=curPanel&&curPanel.title===title&&!$('#sheet').hidden;NAVON=NAVP||(same?NAVON:null);NAVP=null;navMark();const str=bannerHtml(title)+(typeof html==='function'?html():html);if(same&&curPanel.str===str)return;const prev=same?($('#sheet .pb')||{}).scrollTop||0:0;curPanel={title,str,after,auto:['楊家茶號','活計','種植','蘆塘河','後山','養殖','作坊','房子','家業','村中','目標'].includes(title)};if(!same)snd('open');const s=$('#sheet');s.hidden=false;s.innerHTML=`<div class="panel${same?'':' anim'}"><div class="ph"><h2>${title}</h2><button class="x" data-close aria-label="關閉">關閉</button></div><div class="pb">${str}</div></div>`;s.onclick=e=>{if(e.target===s||e.target.closest('[data-close]'))closePanel()};const pb=s.querySelector('.pb');if(pb)pb.scrollTop=prev;if(after)after(s)}
@@ -1171,7 +1169,7 @@ const lands=()=>S.lands||[];
 const LMODE={own:{n:'自耕',d:'田地多 1 格'},rent:{n:'放租',d:'每天收租，每 7 日交租穀'},orch:{n:'果園',c:2000,g:15,d:'種果樹：15 天後結果，春夏秋每 6 日收 18 斤鮮果（春桃夏李秋柿），冬天沒有'},pond:{n:'魚塘',c:3000,g:6,d:'挖魚塘：6 天後放得魚，每 3 日撈 10 條鯽魚，偶爾有鯉魚'},herb:{n:'藥圃',c:1500,g:8,need:()=>rl('li')>=2,nt:'李婆婆 2 級',d:'跟李婆婆學種藥：8 天後每 5 日收 6 斤草藥，貴價又耐放'}};
 const lmCost=k=>Math.round((LMODE[k].c||0)*eco());
 const landSt=l=>l.m==='idle'?'丟荒・第 '+l.d+' 天有人租':l.m==='own'?'自耕中':l.m==='rent'?'佃戶租用中':S.day<l.d?LMODE[l.m].n+'・第 '+l.d+' 天可收':LMODE[l.m].n+'・收成中';
-const ownLand=()=>lands().filter(l=>l.m==='own').length;
+
 const rentLand=()=>lands().filter(l=>l.m==='rent').length;
 const landOk=()=>S.yard>=4&&rl('zhang')>=3;
 const landCost=()=>Math.round(20000*Math.pow(1.25,lands().length));
@@ -1493,35 +1491,6 @@ function openTs(){reopen=openTs;const ts=S.ts;
   });
 }
 
-/* ---------- 鄉親委託 ---------- */
-const QT={
- zhang:[{t:'張家明天收糧，想請你幫忙趕工三次。',c:'labor',n:3,d:'張家打散工 3 次'},{t:'張家缺柴燒，要你送 6 捆柴。',give:'wood',n:6,d:'交 6 捆柴（撿柴賣會攢下）'}],
- li:[{t:'婆婆要配一批藥，請你上山採 15 次藥。',c:'taps',n:15,d:'後山採藥 15 次'},{t:'村裏好幾個孩子著涼，婆婆想你替人洗洗被褥。',c:'wash',n:3,d:'替人洗衣 3 次'}],
- tao:[{t:'春桃想學你攢錢，約你一起在路邊撿撿東西。',c:'picked',n:6,d:'在地圖上撿東西 6 次'},{t:'春桃要給她娘做壽，想要兩個你繡的荷包。',c:'purse',n:2,d:'繡荷包 2 次',ok:()=>S.mom>=60}],
- lu:[{t:'陸野要搭新陷阱，請你幫他撿柴。',c:'wood',n:4,d:'撿柴賣 4 次'},{t:'陸野說山雞正肥，邀你一起打兩回獵。',c:'hunt',n:2,d:'跟陸野打獵 2 次',ok:()=>rl('lu')>=2}],
- shen:[{t:'私塾的紙墨用完了，沈先生不好意思開口……',pay:40,d:'資助紙墨錢'},{t:'沈先生想教阿福認草藥，請你採些樣本。',c:'taps',n:10,d:'後山採藥 10 次'}]
-};
-function qCount(c){if(c==='taps')return S.taps;if(c==='picked')return S.picked||0;return jc(c)}
-function qProg(q){if(q.give)return Math.min(q.n,S.wood||0);if(q.pay)return 0;return Math.min(q.n,qCount(q.c)-q.base)}
-function qReady(q){return q.pay?S.money>=q.payAmt:qProg(q)>=q.n}
-function qReward(){return Math.max(25,Math.round(Math.max(income()*180,20+S.day*3)))}
-function offerQuest(){
-  const busy=S.quests.map(q=>q.who);const who=Object.keys(QT).filter(k=>S.met[k]&&!busy.includes(k));if(!who.length)return;
-  const k=who[Math.floor(Math.random()*who.length)];const opts=QT[k].filter(x=>!x.ok||x.ok());const T=opts[Math.floor(Math.random()*opts.length)];
-  const q={who:k,t:T.t,d:T.d,c:T.c,give:T.give,n:T.n,pay:!!T.pay,payAmt:T.pay?Math.round(T.pay*jobScale()):0,base:T.c?qCount(T.c):0,due:S.day+3,rw:T.pay?0:qReward(),fav:T.pay?15:8};
-  S.f.qOffer=q;queue('quest');
-}
-function questDlg(){const q=S.f.qOffer;if(!q)return null;return [{s:q.who,t:q.t+'\n<span class="tip">委託：'+q.d+(q.pay?'（'+fmt(q.payAmt)+'）':'')+'。限期 3 天。報酬 '+(q.rw?fmt(q.rw)+'、':'')+'好感 +'+q.fav+(S.qdone[q.who]?'':'，首次完成另有信物')+'。</span>',ch:[{t:'答應下來',f:()=>{S.quests.push(q);S.f.qOffer=null;closeDlg('委託已記在「活計」裏。')}},{t:'這次幫不上',wood:1,f:()=>{S.f.qOffer=null;closeDlg()}}]}]}
-function doneQuest(i){const q=S.quests[i];if(!q||!qReady(q))return;
-  if(q.give)S.wood-=q.n;if(q.pay)pay(q.payAmt);
-  if(q.rw)earn(q.rw);S.rel[q.who].f+=q.fav;S.quests.splice(i,1);snd('up');log('完成'+REL[q.who].n+'的委託：+'+fmt(q.rw)+'。');
-  const first=!S.qdone[q.who];S.qdone[q.who]=(S.qdone[q.who]||0)+1;toast('委託完成'+(q.rw?'・+'+fmt(q.rw):'')+'・'+REL[q.who].n+'好感 +'+q.fav);
-  if(first){closePanel();giveTr(q.who==='shen'?'shen2':q.who,REL[q.who].n+'謝過你，塞給你一樣東西。')}else if(Math.random()<.25){closePanel();rollTr('relic',1)}else openJobs();
-}
-function questCards(){return '';return `<div class="card"><h3>鄉親委託</h3>${S.quests.map((q,i)=>{const p=qProg(q),late=S.day>q.due;return `<div class="qcard"><div class="hd"><img src="img/ava_${q.who}.webp" alt=""><div style="flex:1"><b>${REL[q.who].n}</b>　<span class="muted">${late?'已過期':'剩 '+(q.due-S.day+1)+' 天'}</span><br><span class="muted">${q.d}${q.pay?'（'+fmt(q.payAmt)+'）':''}</span></div></div>
-  ${q.pay?'':`<div class="jbar"><u style="width:${p/q.n*100}%"></u></div><span class="muted">${p} / ${q.n}</span>`}
-  <button class="btn" data-q="${i}" ${qReady(q)?'':'disabled'}>${q.pay?'給錢':'交付'}<small>報酬 ${q.rw?fmt(q.rw)+'・':''}好感 +${q.fav}</small></button></div>`}).join('')}</div>`}
-function expireQuests(){S.quests=S.quests.filter(q=>{if(S.day>q.due){S.rel[q.who].f=Math.max(0,S.rel[q.who].f-3);toast(REL[q.who].n+'的委託過期了，好感 −3');return false}return true})}
 
 /* ---------- 活計 ---------- */
 const JOBS=[
@@ -1555,7 +1524,6 @@ const JOBS=[
 const SSC=['#c0607a','#3f8a5a','#b8742c','#5a7da0'];
 const jc=k=>(S.jc&&S.jc[k])||0;
 const jobMast=k=>Math.min(.6,Math.floor(jc(k)/10)*.15);
-const jobScale=()=>1+.3*(S.yard-1);
 function jobPay(j){return Math.round(Math.max(j.base+(j.add?j.add():0),.5*income()*(j.w||0))*(j.mul?j.mul():1)*(1+jobMast(j.k)))}
 function jobCost(j){return j.cost?Math.round(Math.max(j.cost,.5*income()*(j.cw||0))):0}
 const slots=()=>S.yard>=3?2:1;
@@ -1619,13 +1587,13 @@ function finishJobs(){
 }
 function jobHud(){
   const c=$('#jobChip');const js=S.jobs||[];
-  if(!js.length){c.hidden=true;$('#jobDot').hidden=!(S.quests.some(qReady)||S.sta>0&&JOBS.some(j=>jobState(j)==='ok'&&S.sta>=j.sta&&S.money>=jobCost(j)));return}
+  if(!js.length){c.hidden=true;$('#jobDot').hidden=!(S.sta>0&&JOBS.some(j=>jobState(j)==='ok'&&S.sta>=j.sta&&S.money>=jobCost(j)));return}
   const J=js[0],j=JOBS.find(x=>x.k===J.k),left=Math.max(0,Math.ceil((J.end-Date.now())/1000)),pct=Math.min(100,(Date.now()-J.start)/(J.end-J.start)*100);
-  $('#jobDot').hidden=!S.quests.some(qReady);c.hidden=false;c.innerHTML=`<u style="width:${pct}%"></u><span>${j.n}${js.length>1?' 等 '+js.length+' 件':''}・${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}</span>`;
+  $('#jobDot').hidden=true;c.hidden=false;c.innerHTML=`<u style="width:${pct}%"></u><span>${j.n}${js.length>1?' 等 '+js.length+' 件':''}・${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}</span>`;
 }
 function openJobs(){reopen=openJobs;
   const run=S.jobs||[];
-  const html=questCards()+`<div class="card"><div class="kv"><div><span>今天體力</span><b>${S.sta} / ${staMax()}</b></div><div><span>同時可做</span><b>${run.length} / ${slots()} 件</b></div></div>
+  const html=`<div class="card"><div class="kv"><div><span>今天體力</span><b>${S.sta} / ${staMax()}</b></div><div><span>同時可做</span><b>${run.length} / ${slots()} 件</b></div></div>
    <p class="muted">體力和後山採藥共用，每天早上回滿。有的活計不費體力但要本錢；有的有風險。同一件做滿 10 次會熟練，收入 +15%（最多 +60%）。${slots()<2?'院子 3 級後可同時做 2 件。':''}</p>
    ${run.map(J=>{const j=JOBS.find(x=>x.k===J.k),pct=Math.min(100,(Date.now()-J.start)/(J.end-J.start)*100),left=Math.max(0,Math.ceil((J.end-Date.now())/1000));return `<div><b>${j.n}</b>　<span class="muted">還要 ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}</span><div class="jbar"><u style="width:${pct}%"></u></div></div>`}).join('')}</div>
    <div class="card">${JOBS.filter(j=>j.ss==null||j.ss===season()||j.ss===(season()+1)%4).sort((a,b)=>(a.ss===season()?0:1)-(b.ss===season()?0:1)).map(j=>{const st=jobState(j),p=jobPay(j),c=jobCost(j);
@@ -1635,7 +1603,7 @@ function openJobs(){reopen=openJobs;
        <span class="muted">${j.d}</span>
        <div class="meta"><span>收入 <i>${j.k==='clam'?p+' 文（珍珠 '+fmt(p*20)+'）':fmt(p)}</i></span><span>時間 <i>${j.sec>=60?Math.floor(j.sec/60)+' 分'+(j.sec%60?j.sec%60+' 秒':''):j.sec+' 秒'}</i></span>${j.sta?`<span>體力 <i>${j.sta}</i></span>`:'<span><i>不費體力</i></span>'}${c?`<span>本錢 <i>${fmt(c)}</i></span>`:''}${j.use?`<span>材料 <i>${typeof j.useT==='function'?j.useT():j.useT.replace('{w}',S.wood||0)}</i></span>`:''}</div>
        <button class="btn${j.risk?' wood':''}" data-job="${j.k}" ${dis?'disabled':''}>${busy?'進行中':st==='market'?'今天無墟':'去做'}</button></div>`}).join('')}</div>`;
-  panel('活計',html,s=>{s.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>doneQuest(+b.dataset.q));s.querySelectorAll('[data-job]').forEach(b=>b.onclick=()=>startJob(b.dataset.job))});
+  panel('活計',html,s=>{s.querySelectorAll('[data-job]').forEach(b=>b.onclick=()=>startJob(b.dataset.job))});
 }
 
 /* ---------- 人際關係 ---------- */
@@ -1918,7 +1886,7 @@ function fxLoop(ts){requestAnimationFrame(fxLoop);const dt=Math.min(.05,(ts-(FX.
 function fxInit(){FX.cv=$('#fx');if(!FX.cv)return;if(matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;FX.ctx=FX.cv.getContext('2d');fxResize();addEventListener('resize',fxResize);requestAnimationFrame(fxLoop)}
 fxInit();
 /* ---------- 自動更新 ---------- */
-const VER='202611291850';let verBusy=false,verAt=0;
+const VER='202611291852';let verBusy=false,verAt=0;
 async function checkVer(manual){if(verBusy||Date.now()-verAt<60000||location.protocol==='file:')return;verBusy=true;verAt=Date.now();
  try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const j=await r.json();if(j.v&&j.v!==VER){try{S&&save()}catch(e){}try{toast('有新版本，正在更新……')}catch(e){}setTimeout(()=>{const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())},900)}else if(manual)toast('已經係最新版本：'+VER)}}catch(e){if(manual)toast('連唔到網絡，稍後再試')}verBusy=false}
 {const lv=document.getElementById('ldV');if(lv)lv.textContent='版本 '+VER}document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer()});setTimeout(checkVer,3000);setInterval(checkVer,10*60000);

@@ -1392,7 +1392,8 @@ const HEART={
  zhang:[{s:'zhang',t:'張大戶難得一臉愁容：「我那不成器的兒子在縣城欠了一屁股債，要賣祖田抵數。」'},
   {s:'zhang',t:'「與其賣給外人……{n}，你要不要？算你便宜。」',ch:()=>[
    {t:'買下張家祖田',sub:'花 '+fmt(heartCost(5))+'・立即多 2 畝地（放租中）',f:()=>{if(S.money<heartCost(5))return toast('錢不夠');pay(heartCost(5));S.lands=lands();S.lands.push({m:'rent'},{m:'rent'});log('買下張家兩畝祖田。');goDlg([{s:'zhang',t:'張大戶長嘆一聲：「交給你，我放心。」<span class="tip">得到 2 畝地，已有佃戶租用中。</span>'}])}},
-   {t:'借錢給他，保住祖田',sub:'花 '+fmt(heartCost(3))+'・張大戶好感 +40・30 天後連本帶利還你 1.5 倍',f:()=>{if(S.money<heartCost(3))return toast('錢不夠');const v=heartCost(3);pay(v);S.rel.zhang.f+=40;S.f.zhangLoan={d:S.day+30,v:Math.round(v*1.5)};goDlg([{s:'zhang',t:'張大戶握住你的手：「好！好！張某欠你一個人情。」'}])}}]}]};
+   {t:'借錢給他，保住祖田',sub:'花 '+fmt(heartCost(3))+'・張大戶好感 +40・30 天後連本帶利還你 1.5 倍',f:()=>{if(S.money<heartCost(3))return toast('錢不夠');const v=heartCost(3);pay(v);S.rel.zhang.f+=40;S.f.zhangLoan={d:S.day+30,v:Math.round(v*1.5)};goDlg([{s:'zhang',t:'張大戶握住你的手：「好！好！張某欠你一個人情。」'}])}},
+   {t:'實在拿不出這筆錢',sub:'張大戶好感 +5',wood:1,f:()=>{S.rel.zhang.f+=5;goDlg([{s:'zhang',t:'張大戶擺擺手：「罷了，你肯聽我訴苦，已經夠意思。祖田我再想辦法。」'}])}}]}]};
 const heartCost=x=>Math.round(Math.max(3000,income()*240)*x);
 function bulkN(k){let n=0,c=0,m=S.money;while(n<50){const x=Math.round(FAC[k].c0*Math.pow(FAC[k].g,S.lv[k]+n));if(c+x>m)break;c+=x;n++}return n}
 function bulkC(k){let c=0;for(let i=0;i<bulkN(k);i++)c+=Math.round(FAC[k].c0*Math.pow(FAC[k].g,S.lv[k]+i));return c}
@@ -1930,7 +1931,7 @@ function fxLoop(ts){requestAnimationFrame(fxLoop);const dt=Math.min(.05,(ts-(FX.
 function fxInit(){FX.cv=$('#fx');if(!FX.cv)return;if(matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;FX.ctx=FX.cv.getContext('2d');fxResize();addEventListener('resize',fxResize);requestAnimationFrame(fxLoop)}
 fxInit();
 /* ---------- 自動更新 ---------- */
-const VER='202611292306';let verBusy=false,verAt=0;
+const VER='202611292334';let verBusy=false,verAt=0;
 async function checkVer(manual){if(verBusy||Date.now()-verAt<60000||location.protocol==='file:')return;verBusy=true;verAt=Date.now();
  try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const j=await r.json();if(j.v&&j.v!==VER){try{S&&save()}catch(e){}try{toast('有新版本，正在更新……')}catch(e){}setTimeout(()=>{const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())},900)}else if(manual)toast('已經係最新版本：'+VER)}}catch(e){if(manual)toast('連唔到網絡，稍後再試')}verBusy=false}
 {const lv=document.getElementById('ldV');if(lv)lv.textContent='版本 '+VER}document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer()});setTimeout(checkVer,3000);setInterval(checkVer,10*60000);

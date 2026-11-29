@@ -418,7 +418,7 @@ body{font-family:"Noto Serif TC","Noto Serif CJK TC","Songti TC",serif}
       <div class="ld-row"><span id="ldMsg">即將入村……</span><span id="ldPct">0%</span></div>
       <div class="ld-go" id="ldGo" hidden>輕 觸 畫 面 開 始</div>
       <div class="ld-tip" id="ldTip">雞叫頭遍，灶上的番薯粥快煮好了……</div>
-      <div class="ld-v">版本 20261129-1440</div>
+      <div class="ld-v" id="ldV"></div>
     </div>
   </div>
   <div id="title">
@@ -1870,10 +1870,10 @@ function start(s,isNew){
 $('#btnNew').onclick=()=>{start(fresh('小花'),true);save()};
 $('#btnLoad').onclick=()=>start(old,false);
 /* ---------- 自動更新 ---------- */
-const VER='202611291626';let verBusy=false,verAt=0;
+const VER='202611291627';let verBusy=false,verAt=0;
 async function checkVer(manual){if(verBusy||Date.now()-verAt<60000||location.protocol==='file:')return;verBusy=true;verAt=Date.now();
  try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const j=await r.json();if(j.v&&j.v!==VER){try{S&&save()}catch(e){}try{toast('有新版本，正在更新……')}catch(e){}setTimeout(()=>{const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())},900)}else if(manual)toast('已經係最新版本：'+VER)}}catch(e){if(manual)toast('連唔到網絡，稍後再試')}verBusy=false}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer()});setTimeout(checkVer,3000);setInterval(checkVer,10*60000);
+{const lv=document.getElementById('ldV');if(lv)lv.textContent='版本 '+VER}document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer()});setTimeout(checkVer,3000);setInterval(checkVer,10*60000);
 setInterval(tick,250);
 // 看過李婆婆事件即可抓藥
 EV.li[1].fx=()=>{S.f.liSeen=1};

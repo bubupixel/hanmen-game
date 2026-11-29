@@ -375,6 +375,9 @@ body{font-family:"Noto Serif TC","Noto Serif CJK TC","Songti TC",serif}
 .hs.lock{opacity:.55}.hs .hd{display:flex;align-items:center;justify-content:space-between;gap:4px}.hs .hd b{font-size:15px}
 .hs .hic{display:flex;gap:2px 8px;flex-wrap:wrap}.hs .hic span{flex:none;white-space:nowrap;writing-mode:horizontal-tb;display:flex;align-items:center;gap:2px;font-size:12px;color:var(--ink2)}.hs .hic img{width:22px;height:22px}
 .bag{display:grid;gap:4px}.bagrow{display:flex;align-items:center;gap:6px;font-size:14px}.bagrow img{width:28px;height:28px}
+
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#wxTint{position:absolute;inset:0;pointer-events:none;transition:background 1.2s linear}
 </style>
 </head>
 <body>
@@ -398,7 +401,7 @@ body{font-family:"Noto Serif TC","Noto Serif CJK TC","Songti TC",serif}
     <button class="qb" id="sndBtn" aria-pressed="true" aria-label="音樂開關"><img class="uii" src="img/ui_music.webp" alt=""><span>音樂</span></button>
     <button class="qb" id="storyBtn" aria-label="劇情節點"><img class="uii" src="img/ui_story.webp" alt=""><span>劇情</span><span class="dot" id="storyDot" hidden></span></button>
   </div>
-  <main id="stage"><div id="map"><div class="fb" id="mapFb"></div><img class="bgimg" id="mapImg" alt="" hidden><div id="sky"></div></div><div id="signs"></div></main>
+  <main id="stage"><div id="map"><div class="fb" id="mapFb"></div><img class="bgimg" id="mapImg" alt="" hidden><div id="sky"></div><div id="wxTint"></div></div><canvas id="fx"></canvas><div id="signs"></div></main>
   <button id="restBtn" hidden><img class="uir" src="img/ui_rest.webp" alt="">收工歇息</button>
   <nav id="nav">
     <button data-p="job"><img class="uii" src="img/ui_job.webp" alt=""><span>活計</span><span class="dot" id="jobDot" hidden></span></button>
@@ -1023,7 +1026,7 @@ function farmDay(ended){let rot=0;
     if(p.g<c.d){if(p.w===ended||S.rain===ended)p.g++;if(p.g>=c.d)p.r=0}
     else if(++p.r>=3){rot++;p.s=1;p.c=null;p.g=0;p.r=0}}
   rollPx();
-  const rc=[.3,.3,.18,.06][season()];if(Math.random()<rc)S.rain=S.day;
+  const rc=[.3,.3,.18,.06][season()];if(Math.random()<rc)S.rain=S.day;if(season()===3&&S.rain!==S.day&&Math.random()<.3){S.snow=S.day;S.rain=S.day}
   return rot}
 function eatDay(){const need=famNeed(),eat=Math.min(S.rice,need);S.rice-=eat;return {eat,need,save:Math.round(eat*riceP())}}
 function openFarm(){reopen=openFarm;syncPlots();
@@ -1033,7 +1036,7 @@ function openFarm(){reopen=openFarm;syncPlots();
     if(p.s===1)return `<button class="plot soil" data-i="${i}">${IC('seeds','pi')}<b>空地</b><small>種${CROPS[S.seed].n}・${seedC(S.seed)} 文</small></button>`;
     const c=CROPS[p.c],rp=ripe(p);return `<button class="plot ${rp?'ripe':wet(p)?'wet':'dry'}" data-i="${i}" style="--cc:${c.col}">${IC(rp?p.c:p.g/c.d<.5?'seed1':'seed2','pi')}<b>${c.n}</b><small>${rp?(p.r>=1?'快爛！':'可收成'):wet(p)?p.g+'/'+c.d+' 日・已澆水':p.g+'/'+c.d+' 日・要澆水'}</small></button>`};
   panel('種植',`${wxCard()}<div class="card"><h3>楊家田地<span class="tag">${S.lv.field} 級</span><span class="tag g">${stage('field')}</span></h3>
-    <div class="kv"><div><span>體力</span><b>${S.sta}/${staMax()}</b></div><div><span>天氣</span><b>${S.rain===S.day?IC('rain')+'下雨':IC('sun')+'晴'}</b></div><div><span>${IC('barn')}倉庫</span><b>${invN()}/${invCap()} 件</b></div><div><span>${IC('rice')}米缸</span><b>${Math.floor(S.rice)}/${riceCap()} 斤</b></div></div>
+    <div class="kv"><div><span>體力</span><b>${S.sta}/${staMax()}</b></div><div><span>天氣</span><b>${S.snow===S.day?'❄ 下雪':S.rain===S.day?IC('rain')+'下雨':IC('sun')+'晴'}</b></div><div><span>${IC('barn')}倉庫</span><b>${invN()}/${invCap()} 件</b></div><div><span>${IC('rice')}米缸</span><b>${Math.floor(S.rice)}/${riceCap()} 斤</b></div></div>
     <div class="chips">${seeds.map(k=>{const c=CROPS[k],ok=inSeason(k);return `<button class="chip${S.seed===k?' on':''}" data-seed="${k}" ${ok?'':'disabled'}>${IC(k,'ci')}<b>${c.n}</b><small>${ok?c.d+' 日・'+seedC(k)+' 文':'不合季節'}</small></button>`}).join('')}</div>
     <p class="muted" style="margin:4px 0 8px">${CROPS[S.seed].n}：${CROPS[S.seed].t}。每格收約 ${Math.round(CROPS[S.seed].q*yieldM())} ${un(S.seed)}。</p>
     <div class="plots">${S.plots.map(tile).join('')}</div>
@@ -1695,7 +1698,7 @@ function newDay(){
   // 家用
   const wm=wxDay(),wf=wxFarm(ended),hmm=homeDay(),sm=storeDay(),rm=rvDay(),lm=landDay(),om=ordersDay(),cm0=coopDay(ended),rot=farmDay(ended),hm=handsDay(),cm=cm0+hm+lm,fd=eatDay(),u=Math.max(0,upkeep()-fd.save);
   snd('day');let msg='第 '+S.day+' 天'+(fd.eat?'・米缸用了 '+fd.eat+' 斤':'');if(S.money>=u){pay(u);S.hungry=false;msg+='・家用 −'+u+' 文'}else{S.hungry=true;S.sta=Math.ceil(STA/2);msg+='・米缸沒米又沒錢，全家挨餓，體力減半';snd('bad')}
-  if(rot)msg+='・有 '+rot+' 格菜熟了沒收，爛掉了';msg+=cm+om+rm+sm+hmm+wm+wf;if(S.f.zhangLoan&&S.day>=S.f.zhangLoan.d){earn(S.f.zhangLoan.v);msg+='・張大戶還錢 '+fmt(S.f.zhangLoan.v);S.f.zhangLoan=null}if(S.rain===S.day)msg+='・今天下雨，不用澆水';
+  if(rot)msg+='・有 '+rot+' 格菜熟了沒收，爛掉了';msg+=cm+om+rm+sm+hmm+wm+wf;if(S.f.zhangLoan&&S.day>=S.f.zhangLoan.d){earn(S.f.zhangLoan.v);msg+='・張大戶還錢 '+fmt(S.f.zhangLoan.v);S.f.zhangLoan=null}if(S.rain===S.day)msg+=S.snow===S.day?'・今天下雪，積雪融水，不用澆水':'・今天下雨，不用澆水';
   // 阿娘
   if(!momOk()){S.mom=clamp(S.mom-(S.medDay===ended?0:3)-(S.hungry?8:0),1,100)}
   // 人情每天
@@ -1885,8 +1888,37 @@ function start(s,isNew){
 // 李婆婆看診後才可抓藥
 $('#btnNew').onclick=()=>{start(fresh('小花'),true);save()};
 $('#btnLoad').onclick=()=>start(old,false);
+/* ---------- 地圖天氣效果 ---------- */
+const FX={P:[],mode:'',t:0,cv:null,ctx:null,w:0,h:0,dpr:1,last:0};
+function fxMode(){if(!S)return '';if(wxOn('storm'))return 'storm';if(S.snow===S.day)return 'snow';if(S.rain===S.day)return 'rain';if(wxOn('drought'))return 'heat';if(wxOn('locust'))return 'locust';if(wxOn('bumper'))return 'gold';return ['petal','','leaf',''][season()]}
+const FXT={storm:'rgba(30,40,60,.34)',rain:'rgba(55,68,92,.2)',snow:'rgba(225,235,250,.16)',heat:'rgba(255,160,60,.2)',locust:'rgba(110,95,40,.10)',gold:'rgba(255,200,100,.18)',petal:'',leaf:'','':''};
+const FXN={storm:180,rain:110,snow:90,heat:16,locust:60,gold:30,petal:16,leaf:16};
+function fxSpawn(m,init){const W=FX.w,H=FX.h,r=Math.random;const p={x:r()*W,y:init?r()*H:-10,a:r()*6.28};
+ if(m==='rain'||m==='storm'){p.vy=(m==='storm'?900:600)+r()*250;p.vx=m==='storm'?-220:-60;p.l=m==='storm'?24:17}
+ else if(m==='snow'){p.vy=30+r()*40;p.vx=-10+r()*20;p.s=1.2+r()*2.2}
+ else if(m==='petal'||m==='leaf'||m==='gold'){p.vy=m==='gold'?-(8+r()*14):18+r()*22;p.vx=m==='gold'?(r()-.5)*10:-25+r()*20;p.s=m==='gold'?1.6+r()*2:4+r()*3;if(m==='gold')p.y=init?r()*H:H+10;p.c=m==='petal'?['#f4b8c8','#f8d0da','#eaa0b6'][r()*3|0]:m==='leaf'?['#d8862e','#c25a24','#e2a23c'][r()*3|0]:'#ffe7a0'}
+ else if(m==='locust'){p.vx=(r()-.5)*120;p.vy=(r()-.5)*60;p.y=r()*H*.7}
+ else if(m==='heat'){p.y=H*.25+r()*H*.6;p.vy=-6-r()*6;p.vx=0;p.s=30+r()*50}
+ return p}
+function fxResize(){const c=FX.cv,st=$('#stage');FX.dpr=Math.min(2,window.devicePixelRatio||1);FX.w=st.clientWidth;FX.h=st.clientHeight;c.width=FX.w*FX.dpr;c.height=FX.h*FX.dpr;FX.ctx.setTransform(FX.dpr,0,0,FX.dpr,0,0)}
+function fxLoop(ts){requestAnimationFrame(fxLoop);const dt=Math.min(.05,(ts-(FX.last||ts))/1000);FX.last=ts;if(!FX.cv||document.hidden)return;
+ const m=(!$('#sheet').hidden||!S)?'':fxMode(),c=FX.ctx;
+ if(m!==FX.mode){FX.mode=m;FX.P=[];const t=$('#wxTint');if(t)t.style.background=FXT[m]||'';for(let i=0;i<(FXN[m]||0);i++)FX.P.push(fxSpawn(m,1))}
+ c.clearRect(0,0,FX.w,FX.h);if(!m)return;FX.t+=dt;
+ if(m==='storm'&&Math.random()<.0025){FX.flash=.5}if(FX.flash>0){c.fillStyle='rgba(235,240,255,'+FX.flash+')';c.fillRect(0,0,FX.w,FX.h);FX.flash-=dt*1.6}
+ for(const p of FX.P){
+  if(m==='rain'||m==='storm'){p.x+=p.vx*dt;p.y+=p.vy*dt;c.strokeStyle=m==='storm'?'rgba(220,230,245,.75)':'rgba(220,232,248,.65)';c.lineWidth=1.4;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(p.x+p.vx*p.l/p.vy,p.y+p.l);c.stroke()}
+  else if(m==='snow'){p.a+=dt;p.x+=(p.vx+Math.sin(p.a)*12)*dt;p.y+=p.vy*dt;c.fillStyle='rgba(255,255,255,.85)';c.beginPath();c.arc(p.x,p.y,p.s,0,6.28);c.fill()}
+  else if(m==='petal'||m==='leaf'){p.a+=dt*2;p.x+=(p.vx+Math.sin(p.a)*15)*dt;p.y+=p.vy*dt;c.save();c.translate(p.x,p.y);c.rotate(p.a);c.fillStyle=p.c;c.beginPath();c.ellipse(0,0,p.s,p.s*.55,0,0,6.28);c.fill();c.restore()}
+  else if(m==='gold'){p.a+=dt*3;p.x+=p.vx*dt;p.y+=p.vy*dt;const al=.5+.4*Math.sin(p.a),g=c.createRadialGradient(p.x,p.y,0,p.x,p.y,p.s*4);g.addColorStop(0,'rgba(255,240,180,'+al+')');g.addColorStop(.3,'rgba(255,215,120,'+al*.6+')');g.addColorStop(1,'rgba(255,200,100,0)');c.fillStyle=g;c.fillRect(p.x-p.s*4,p.y-p.s*4,p.s*8,p.s*8)}
+  else if(m==='locust'){p.a+=dt*20;p.vx+=(Math.random()-.5)*300*dt;p.vy+=(Math.random()-.5)*200*dt;p.vx=clamp(p.vx,-90,90);p.vy=clamp(p.vy,-50,50);p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.x<0)p.x+=FX.w;if(p.x>FX.w)p.x-=FX.w;if(p.y<FX.h*.1)p.vy=Math.abs(p.vy);if(p.y>FX.h*.85)p.vy=-Math.abs(p.vy);c.fillStyle='rgba(60,50,20,.8)';c.beginPath();c.ellipse(p.x,p.y,3.4,1.6+Math.abs(Math.sin(p.a)),Math.atan2(p.vy,p.vx),0,6.28);c.fill()}
+  else if(m==='heat'){p.a+=dt;p.y+=p.vy*dt;const g=c.createRadialGradient(p.x,p.y,0,p.x,p.y,p.s);g.addColorStop(0,'rgba(255,190,110,.18)');g.addColorStop(1,'rgba(255,200,120,0)');c.fillStyle=g;c.fillRect(p.x-p.s,p.y-p.s,p.s*2,p.s*2)}
+  if(p.y>FX.h+20||p.x<-30||p.x>FX.w+30||(m==='gold'&&p.y<-20)||(m==='heat'&&p.y<FX.h*.15))Object.assign(p,fxSpawn(m,0),m==='heat'?{}:{})}
+}
+function fxInit(){FX.cv=$('#fx');if(!FX.cv)return;if(matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;FX.ctx=FX.cv.getContext('2d');fxResize();addEventListener('resize',fxResize);requestAnimationFrame(fxLoop)}
+fxInit();
 /* ---------- 自動更新 ---------- */
-const VER='202611291755';let verBusy=false,verAt=0;
+const VER='202611291803';let verBusy=false,verAt=0;
 async function checkVer(manual){if(verBusy||Date.now()-verAt<60000||location.protocol==='file:')return;verBusy=true;verAt=Date.now();
  try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const j=await r.json();if(j.v&&j.v!==VER){try{S&&save()}catch(e){}try{toast('有新版本，正在更新……')}catch(e){}setTimeout(()=>{const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())},900)}else if(manual)toast('已經係最新版本：'+VER)}}catch(e){if(manual)toast('連唔到網絡，稍後再試')}verBusy=false}
 {const lv=document.getElementById('ldV');if(lv)lv.textContent='版本 '+VER}document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer()});setTimeout(checkVer,3000);setInterval(checkVer,10*60000);

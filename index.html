@@ -1664,7 +1664,7 @@ function openStory(){reopen=openStory;S.storyN=STORY.filter(x=>S.seen.includes(x
   });
 }
 function openBook(){reopen=openBook;
-  panel('帳簿',`<div class="card"><div class="kv"><div><span>身上銅錢</span><b>${fmt(S.money)}</b></div><div><span>每秒收入</span><b>${fmtM(income())}</b></div><div><span>累計賺錢</span><b>${fmt(S.earned)}</b></div><div><span>今天收支</span><b>+${Math.floor(S.today.inc)} / −${Math.floor(S.today.exp)}</b></div><div><span>欠王家</span><b>${3000-S.debt} 文</b></div><div><span>欠張家</span><b>${fmt(S.loan)}</b></div></div></div>
+  panel('帳簿',`<div class="card"><div class="kv"><div><span>身上銅錢</span><b>${fmt(S.money)}</b></div><div><span>每秒收入</span><b>${fmtM(income())}</b></div><div><span>累計賺錢</span><b>${fmt(S.earned)}</b></div><div><span>今天收支</span><b><span style="color:var(--grass)">+${fmt(S.today.inc)}</span><br><span style="color:var(--red)">−${fmt(S.today.exp)}</span></b></div><div><span>欠王家</span><b>${fmt(3000-S.debt)}</b></div><div><span>欠張家</span><b>${fmt(S.loan)}</b></div></div></div>
    <div class="card"><h3>收入來源（每秒）</h3>${(()=>{const rows=[...['river','mountain','coop','workshop','tea'].filter(k=>S.lv[k]>0).map(k=>[FAC[k].n,facInc(k)*gMult()]),...(nDuty('herb')?[['長工採藥',handRate()*gMult()]]:[])];const mx=Math.max(1e-9,...rows.map(r=>r[1]));return rows.length?rows.sort((a,b)=>b[1]-a[1]).map(([n,v])=>`<div style="display:grid;grid-template-columns:5.5em minmax(0,1fr) 4.5em;gap:8px;align-items:center;font-size:14px"><span>${n}</span><div class="bar"><u style="width:${v/mx*100}%"></u></div><b style="text-align:right">${fmtR(v)}</b></div>`).join(''):'<p class="muted">還沒有固定收入，先升級種植或蘆塘河。</p>'})()}</div>
    <div class="card"><h3>每天帳</h3>${S.ledger.slice(0,10).map(x=>`<div class="goal"><span class="t">第 ${x.d} 天</span><span style="color:var(--grass)">+${fmt(x.i)}</span><span style="color:var(--red)">−${fmt(x.o)}</span></div>`).join('')||'<p class="muted">過完第一天就有帳了。</p>'}</div>
    <div class="card"><h3>日記</h3><ul class="log">${S.log.slice(0,20).map(x=>`<li><b>第${x.d}天</b>${x.t}</li>`).join('')||'<li>——</li>'}</ul></div>`);
@@ -1919,7 +1919,7 @@ function fxLoop(ts){requestAnimationFrame(fxLoop);const dt=Math.min(.05,(ts-(FX.
 function fxInit(){FX.cv=$('#fx');if(!FX.cv)return;if(matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;FX.ctx=FX.cv.getContext('2d');fxResize();addEventListener('resize',fxResize);requestAnimationFrame(fxLoop)}
 fxInit();
 /* ---------- 自動更新 ---------- */
-const VER='202611292151';let verBusy=false,verAt=0;
+const VER='202611292259';let verBusy=false,verAt=0;
 async function checkVer(manual){if(verBusy||Date.now()-verAt<60000||location.protocol==='file:')return;verBusy=true;verAt=Date.now();
  try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const j=await r.json();if(j.v&&j.v!==VER){try{S&&save()}catch(e){}try{toast('有新版本，正在更新……')}catch(e){}setTimeout(()=>{const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())},900)}else if(manual)toast('已經係最新版本：'+VER)}}catch(e){if(manual)toast('連唔到網絡，稍後再試')}verBusy=false}
 {const lv=document.getElementById('ldV');if(lv)lv.textContent='版本 '+VER}document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer()});setTimeout(checkVer,3000);setInterval(checkVer,10*60000);

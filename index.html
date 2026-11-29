@@ -1142,10 +1142,11 @@ function finishWs(){if(!S.ws||!S.ws.length)return;const now=Date.now();let done=
 function wsStart(r){if(!rcpOk(r)||!hasIn(r)||S.ws.length>=wsSlots())return false;for(const [k,n] of Object.entries(RECIPES[r].in))S.inv[k]-=n;const now=Date.now();S.ws.push({r,start:now,end:now+wsSec(r)*1000});return true}
 function wsCard(){if(S.yard<3)return '';const now=Date.now();
   return `<div class="card" style="box-shadow:inset 4px 0 0 var(--grass)"><h3>${IC('cloth','hi')}加工<span class="tag">工位 ${S.ws.length}/${wsSlots()}</span></h3><p class="muted">將自己種的原料加工，成品值錢得多，也可以交鎮上訂單。作坊每升一級，加工快 10%；一開始有 2 個工位，每 4 級多一個（最多 6 個）；院子 7 級再加 1 個。</p>
-   ${S.ws.map(w=>{const p=Math.min(100,(now-w.start)/(w.end-w.start)*100),l=Math.max(0,Math.ceil((w.end-now)/1000));return `<div class="goal"><span class="t"><b>${RECIPES[w.r].n}</b>・剩 ${l} 秒<div class="bar" style="height:8px;margin-top:3px"><u style="width:${p}%"></u></div></span></div>`}).join('')}
+   ${nDuty('ws')?`<div><span class="muted" style="font-size:13px">女工自動加工（按一下開／關）：</span><div class="chips">${WSAUTO.filter(rcpOk).map(r=>`<button class="chip${wsAutoOn(r)?' on':''}" data-wsauto="${r}"><b>${RECIPES[r].n}</b></button>`).join('')}</div></div>`:''}
+   ${S.ws.map((w,i)=>{const p=Math.min(100,(now-w.start)/(w.end-w.start)*100),l=Math.max(0,Math.ceil((w.end-now)/1000));return `<div class="goal"><span class="t"><b>${RECIPES[w.r].n}</b>・剩 ${l} 秒<div class="bar" style="height:8px;margin-top:3px"><u style="width:${p}%"></u></div></span><button class="btn wood" data-wsstop="${i}" style="min-height:34px">停工<small>退回原料</small></button></div>`}).join('')}
    ${Object.keys(RECIPES).map(r=>{const R_=RECIPES[r],ok=rcpOk(r);return `<div class="goal${ok?'':' lock'}">${IC(r,'gi')}<span class="t"><b>${R_.n}</b>→ ${CROPS[r].n} ×${R_.q}${R_.d?' <span class="muted" style="font-size:12px">'+R_.d+'</span>':''}<br><span class="muted">${ok?inTxt(r)+'・'+wsSec(r)+' 秒・成品每件約 '+fmtM(sellP(r,true)):'作坊 '+R_.lv+' 級解鎖'}</span></span>${ok?`<button class="btn" data-ws="${r}" style="min-height:40px" ${hasIn(r)&&S.ws.length<wsSlots()?'':'disabled'}>開工</button>`:''}</div>`}).join('')}
    <p class="muted">${rcpOk('cloth')?'沒有棉花？安平鎮雜貨鋪買得到，但自己種便宜得多。':''}</p></div>`}
-function bindWs(s){s.querySelectorAll('[data-ws]').forEach(b=>b.onclick=()=>{if(wsStart(b.dataset.ws)){sfx(b.dataset.ws==='cloth'?'loom':'grind');toast('開工：'+RECIPES[b.dataset.ws].n)}save();openFac('workshop')})}
+function bindWs(s){s.querySelectorAll('[data-wsauto]').forEach(b=>b.onclick=()=>{const r=b.dataset.wsauto;S.wsOff=S.wsOff||{};S.wsOff[r]=!S.wsOff[r];toast((S.wsOff[r]?'女工不再自動':'女工會自動')+RECIPES[r].n);save();openFac('workshop')});s.querySelectorAll('[data-wsstop]').forEach(b=>b.onclick=()=>{const i=+b.dataset.wsstop,w=S.ws[i];if(!w)return;for(const [k,n] of Object.entries(RECIPES[w.r].in))S.inv[k]=(S.inv[k]||0)+n;S.ws.splice(i,1);snd('click');toast('停了'+RECIPES[w.r].n+'，原料已退回倉庫');save();openFac('workshop')});s.querySelectorAll('[data-ws]').forEach(b=>b.onclick=()=>{if(wsStart(b.dataset.ws)){sfx(b.dataset.ws==='cloth'?'loom':'grind');toast('開工：'+RECIPES[b.dataset.ws].n)}save();openFac('workshop')})}
 const OWHO={saltegg:['福來酒樓','東街包點鋪'],dryfish:['縣裏乾貨行','福來酒樓'],paste:['福來酒樓','東街飯館'],preserve:['李員外家','縣裏乾貨行'],furu:['東街飯館','雜貨鋪'],fwine:['福來酒樓','縣裏客商'],mwine:['仁心藥鋪','李員外家'],quilt:['張大戶家','李員外家（嫁女）'],gift:['縣裏客商','李員外家'],fruit:['福來酒樓','李員外家'],herbs:['仁心藥鋪','縣裏藥材行'],food:['鎮上福來酒樓','東街飯館','李員外家廚房'],cloth:['安平鎮布莊','縣裏成衣鋪'],egg:['福來酒樓','東街包點鋪'],tofu:['東街飯館','福來酒樓'],wine:['福來酒樓','縣裏客商'],oil:['雜貨鋪','縣裏客商'],ct:['安平鎮布莊'],xm:['李員外家廚房']};
 const OQ={saltegg:[10,24],dryfish:[3,8],paste:[2,5],preserve:[2,6],furu:[2,5],fwine:[1,3],mwine:[1,2],quilt:[1,1],gift:[1,3],fruit:[10,30],herbs:[4,10],fish:[6,14],shrimp:[8,18],eel:[3,8],clam:[10,24],carp:[2,5],sp:[10,24],vg:[8,18],rb:[10,20],sb:[8,20],xm:[3,6],rc:[12,30],ct:[6,12],egg:[6,15],cloth:[2,4],tofu:[8,16],wine:[1,3],oil:[1,3]};
 function orderPool(){const a=['sp','vg','rb','sb','xm','rc','ct'].filter(k=>S.lv.field>=CROPS[k].lv&&S.yard>=CROPS[k].y);if(S.lv.coop>0)a.push('egg');if(S.lv.river>=1)a.push('shrimp','fish');if(S.lv.river>=3)a.push('eel');if(S.lv.river>=5)a.push('clam');if(S.lv.river>=8)a.push('carp');if(lands().some(l=>l.m==='orch'))a.push('fruit');if(lands().some(l=>l.m==='herb'))a.push('herbs');for(const r in RECIPES)if(rcpOk(r))a.push(r,r);return a}
@@ -1191,7 +1192,8 @@ function handsDay(){
     if(d==='pickle'){const n=Math.min(Math.round(12*w),S.inv.vg||0);if(n){S.inv.vg-=n;S.inv.pick=(S.inv.pick||0)+n;pk+=n}}}
   const extra=(em?'・女工繡好 '+em+' 件繡品':'')+(pk?'・女工醃了 '+pk+' 斤鹹菜':'');
   return extra+(har||wat?'・長工收了 '+har+' 格、淋了 '+wat+' 格':'')}
-function autoWs(){if(!nDuty('ws')||S.yard<3)return;for(const r of ['wine','oil','cloth','tofu'])while(rcpOk(r)&&hasIn(r)&&S.ws.length<wsSlots())wsStart(r)}
+const WSAUTO=['wine','oil','cloth','tofu'];const wsAutoOn=r=>!(S.wsOff&&S.wsOff[r]);
+function autoWs(){if(!nDuty('ws')||S.yard<3)return;for(const r of WSAUTO)while(wsAutoOn(r)&&rcpOk(r)&&hasIn(r)&&S.ws.length<wsSlots())wsStart(r)}
 function landDay(){let m='';const L=lands();if(!L.length)return '';
   for(const l of L)if(l.m==='idle'&&S.day>=l.d){l.m='rent';m+='・有新佃戶租了地'}
   const n=rentLand();if(n){const v=n*landRent();earn(v);m+='・收租 '+fmt(v)}
@@ -1887,7 +1889,7 @@ function fxLoop(ts){requestAnimationFrame(fxLoop);const dt=Math.min(.05,(ts-(FX.
 function fxInit(){FX.cv=$('#fx');if(!FX.cv)return;if(matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;FX.ctx=FX.cv.getContext('2d');fxResize();addEventListener('resize',fxResize);requestAnimationFrame(fxLoop)}
 fxInit();
 /* ---------- 自動更新 ---------- */
-const VER='202611292010';let verBusy=false,verAt=0;
+const VER='202611292020';let verBusy=false,verAt=0;
 async function checkVer(manual){if(verBusy||Date.now()-verAt<60000||location.protocol==='file:')return;verBusy=true;verAt=Date.now();
  try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const j=await r.json();if(j.v&&j.v!==VER){try{S&&save()}catch(e){}try{toast('有新版本，正在更新……')}catch(e){}setTimeout(()=>{const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())},900)}else if(manual)toast('已經係最新版本：'+VER)}}catch(e){if(manual)toast('連唔到網絡，稍後再試')}verBusy=false}
 {const lv=document.getElementById('ldV');if(lv)lv.textContent='版本 '+VER}document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer()});setTimeout(checkVer,3000);setInterval(checkVer,10*60000);

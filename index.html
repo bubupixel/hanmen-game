@@ -956,7 +956,7 @@ function openFac(k){if(k==='tea')return openTs();reopen=()=>openFac(k);
       const tt=s.querySelector('#toTs');if(tt)tt.onclick=()=>openTs();
       const ca=s.querySelector('#carry');if(ca)ca.onclick=()=>{if(S.sta<2)return;S.sta-=2;S.mktDay=S.day;snd('drum');toast('擔了貨上墟');save();openFac('town')};
       bindInv(s,true,()=>openFac('town'));bindOrders(s,()=>openFac('town'));bindMerch(s,()=>openFac('town'));const bc=s.querySelector('#buyCt');if(bc)bc.onclick=()=>{const cc=Math.round(200*eco());if(S.money<cc||ctLeft()<10)return;if(invN()+10>invCap())return toast('倉庫滿了');pay(cc);S.inv.ct=(S.inv.ct||0)+10;if(S.f.ctD!==S.day){S.f.ctD=S.day;S.f.ctN=0}S.f.ctN+=10;snd('coin');save();openFac('town')};
-      const br=s.querySelector('#buyR');if(br)br.onclick=()=>{const c=riceP()*10;if(S.money<c)return;pay(c);S.rice+=10;snd('coin');toast('買了 10 斤米');save();openFac('town')};
+      const br=s.querySelector('#buyR');if(br)br.onclick=()=>{const c=riceP()*10;if(S.money<c||riceLeft()<10||S.rice+10>riceCap())return;pay(c);S.rice+=10;if(S.f.rD!==S.day){S.f.rD=S.day;S.f.rN=0}S.f.rN+=10;snd('coin');toast('買了 10 斤米');save();openFac('town')};
       s.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{const t=TOOLS.find(x=>x.k===b.dataset.tool);if(!t||S.money<t.c||hasT(t.k))return;snd('up');pay(t.c);S.tools[t.k]=1;log('在安平鎮買了'+t.n+'。');toast('買了'+t.n+'：'+t.d);save();openFac('town')});
       const go=s.querySelector('#go');if(go)go.onclick=()=>{snd('drum');S.buffDay=S.day;S.buffUntil=Date.now()+180000;toast('趕墟！所有收益 +30%');save();openFac('town')};
     });return}
@@ -1091,7 +1091,7 @@ function openStore(){reopen=openStore;const mkt=false;
     <div class="card"><h3>${IC('barn','hi')}倉庫<span class="tag">${invN()}/${invCap()} 件</span></h3><p class="muted">在這裏賣給貨郎只有七成價。${isMarket(S.day)?'<b>今天有墟</b>，擔去安平鎮賣有全價！':'下個墟期：第 '+nextMarket()+' 天。'}</p>${invRows(mkt)}${invN()?'<button class="btn wood" id="sellAllInv" style="margin-top:6px">全部賣給貨郎<small>訂單要用的會留下</small></button>':''}</div>${storeCard()}${orderCard()}`,s=>{bindInv(s,mkt,openStore);bindOrders(s,openStore);bindStore(s)})}
 function marketCard(){const mk_=isMarket(S.day);if(!mk_)return '';const went=S.mktDay===S.day;
   return `<div class="card" style="box-shadow:inset 4px 0 0 var(--grass)"><h3>${IC('carry','hi')}墟上擺賣<span class="tag g">全價</span></h3>${went?invRows(true):`<p class="muted">挑著倉庫的貨去墟上賣，價錢是貨郎的一倍半。</p><button class="btn" id="carry" ${S.sta>=2?'':'disabled'}>${IC('carry','bi')}擔貨上墟<small>體力 2・倉庫 ${invN()} 件</small></button>`}</div>`}
-function riceCard(){return `<div class="card"><h3>${IC('rice','hi')}糧鋪<span class="tag">米缸 ${Math.floor(S.rice)}/${riceCap()} 斤</span></h3><p class="muted">米價每斤 ${riceP()} 文${season()===3?'（冬天貴）':''}。</p><button class="btn wood" id="buyR" ${S.money>=riceP()*10&&S.rice+10<=riceCap()?'':'disabled'}>買 10 斤米<small>${riceP()*10} 文</small></button></div>`}
+function riceCard(){return `<div class="card"><h3>${IC('rice','hi')}糧鋪<span class="tag">米缸 ${Math.floor(S.rice)}/${riceCap()} 斤</span></h3><p class="muted">米價每斤 ${riceP()} 文${season()===3?'（冬天貴）':''}。糧鋪每天只賣 ${RICE_DAY} 斤，今天還剩 <b>${riceLeft()}</b> 斤。</p><button class="btn wood" id="buyR" ${S.money>=riceP()*10&&S.rice+10<=riceCap()&&riceLeft()>=10?'':'disabled'}>${riceLeft()>=10?'買 10 斤米<small>'+riceP()*10+' 文</small>':'今天賣完了<small>明天再來</small>'}</button></div>`}
 /* ---------- 餵雞 ---------- */
 const FEEDV={vg:1,sp:1,rb:1,sb:2,rc:1};
 const feedNeed=()=>S.lv.coop?Math.ceil(S.lv.coop*2*(1+.05*S.chicks)):0;
@@ -1277,7 +1277,7 @@ const FURN=[
  {k:'desk',n:'書桌',c:2000,d:'阿福讀書每天進度 +1'},
  {k:'shrine',n:'祖先神檯',c:5000,y:2,d:'供奉阿爸：所有收益 +3%'},
  {k:'loom',n:'織布機',c:8000,y:3,d:'阿娘刺繡每天 2 件；作坊織布快兩成'}];
-const CT_DAY=30;const ctLeft=()=>CT_DAY-(S.f.ctD===S.day?S.f.ctN||0:0);
+const CT_DAY=30,RICE_DAY=100;const riceLeft=()=>RICE_DAY-(S.f.rD===S.day?S.f.rN||0:0);const ctLeft=()=>CT_DAY-(S.f.ctD===S.day?S.f.ctN||0:0);
 const clothBuyC=()=>Math.round(35*eco());
 const MOMJ={rest:['歇息','慢慢調養身子'],embr:['刺繡','每天用 1 匹土布繡成繡品；沒有布會自動買'],pickle:['醃鹹菜','每天將青菜醃成鹹菜，不會爛，價錢好些'],hen:['照顧雞群','養殖收入 +15%']};
 const FUJ={play:['周圍玩','每天多一次機會撿到東西回來'],study:['讀書','累積學問，有長遠加成（要沈先生 2 級）'],help:['上山幫忙','採藥收入 +10%']};
@@ -1887,7 +1887,7 @@ function fxLoop(ts){requestAnimationFrame(fxLoop);const dt=Math.min(.05,(ts-(FX.
 function fxInit(){FX.cv=$('#fx');if(!FX.cv)return;if(matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;FX.ctx=FX.cv.getContext('2d');fxResize();addEventListener('resize',fxResize);requestAnimationFrame(fxLoop)}
 fxInit();
 /* ---------- 自動更新 ---------- */
-const VER='202611291955';let verBusy=false,verAt=0;
+const VER='202611292000';let verBusy=false,verAt=0;
 async function checkVer(manual){if(verBusy||Date.now()-verAt<60000||location.protocol==='file:')return;verBusy=true;verAt=Date.now();
  try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const j=await r.json();if(j.v&&j.v!==VER){try{S&&save()}catch(e){}try{toast('有新版本，正在更新……')}catch(e){}setTimeout(()=>{const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())},900)}else if(manual)toast('已經係最新版本：'+VER)}}catch(e){if(manual)toast('連唔到網絡，稍後再試')}verBusy=false}
 {const lv=document.getElementById('ldV');if(lv)lv.textContent='版本 '+VER}document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer()});setTimeout(checkVer,3000);setInterval(checkVer,10*60000);

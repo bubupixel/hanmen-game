@@ -496,7 +496,7 @@ const SEAS=['春','夏','秋','冬'];
 const doy=()=>(S.day-1)%112+1,season=()=>Math.floor((doy()-1)/28),yearN=()=>Math.floor((S.day-1)/112)+1;
 const FEST={20:['qingming','清明'],33:['duanwu','端午'],50:['qixi','七夕'],71:['zhongqiu','中秋'],81:['chongyang','重陽'],98:['dongzhi','冬至'],112:['chuxi','除夕']};
 const SEASF=[1,1.1,1.3,.6];
-function gMult(){return (S.f.school?1.04:1)*homeMult()*(S.f.truth===2?1.1:S.f.truth===1?1.05:1)*(setDone('relic')?1.05:1)*(hasT('abacus')?1.05:1)*(S.f.tool?1.05:1)*(S.f.blessing?1.05:1)*(S.sickDay===S.day?.9:1)*(1+.1*S.house)*(1+.1*(S.yard-1))*(1+.03*(rl('shen')-1))*(momOk()?1.15:1)*(S.hungry?.8:1)*(buffOn()?1.3:1)}
+function gMult(){return chaMult()*(S.f.school?1.04:1)*homeMult()*(S.f.truth===2?1.1:S.f.truth===1?1.05:1)*(setDone('relic')?1.05:1)*(hasT('abacus')?1.05:1)*(S.f.tool?1.05:1)*(S.f.blessing?1.05:1)*(S.sickDay===S.day?.9:1)*(1+.1*S.house)*(1+.1*(S.yard-1))*(1+.03*(rl('shen')-1))*(momOk()?1.15:1)*(S.hungry?.8:1)*(buffOn()?1.3:1)}
 function facMult(k){return k==='field'?(1+.15*(rl('zhang')-1))*SEASF[season()]*(S.f.hoe?1.1:1):k==='mountain'?(1+.15*(rl('lu')-1))*(S.f.luHunt?1.1:1):1}
 const TOOLS=[
  {k:'basket',n:'新竹背簍',y:1,c:120,d:'採藥收入 +30%'},
@@ -537,8 +537,20 @@ const YARD={
  4:()=>[['欠債全部還清（含借款）',S.stage2&&S.loan<=0],['蓋起青磚瓦屋',S.house>=3],['作坊 5 級',S.lv.workshop>=5],['累計賺 300 兩',S.earned>=300000]],
  5:()=>[['累計賺 4,000 兩',S.earned>=4000000],['蓋起三合院',S.house>=4],['看過「古茶傳聞」',S.seen.includes('tea')],['請 3 個長工',hands()>=3]],
  6:()=>[['楊家茶號升到 3 級',S.ts.lv>=3],['茶號名聲達 60',S.ts.rep>=60],['賣出 1 斤貢茶',(S.ts.soldG||0)>=1],['累計賺 2 萬兩',S.earned>=2e7]],
- 7:()=>[['敬請期待新篇章',false]]
+ 7:()=>[['累計賺 5 萬兩',S.earned>=5e7],['做過 2 件鄉里善舉',chaN()>=2],['楊家茶號升到 4 級',S.ts.lv>=4],['請滿 5 個長工',hands()>=5]],
+ 8:()=>[['累計賺 25 萬兩',S.earned>=2.5e8],['做過 4 件鄉里善舉',chaN()>=4],['楊家茶號升到「百年名號」',S.ts.lv>=5],['茶號名聲達 90',S.ts.rep>=90]],
+ 9:()=>[['累計賺 100 萬兩',S.earned>=1e9],['做齊 6 件鄉里善舉',chaN()>=6],['集齊 3 套家珍',TSETS.filter(t=>setDone(t.k)).length>=3],['所有鄉親升到 5 級',Object.keys(REL).every(k=>S.met[k]&&rl(k)>=5)]]
 };
+const CHA=[{k:'gruel',n:'開倉施粥',c:2e6,b:.02,d:'荒年在村口支起大鍋，誰來都給一碗熱粥。',fx:()=>{for(const k in S.rel)S.rel[k].f+=10;return '鄉親好感各 +10'}},
+ {k:'bridge',n:'修石橋',c:5e6,b:.03,d:'蘆塘河上的木橋年年被沖走，改修一座石拱橋。',fx:()=>''},
+ {k:'road',n:'鋪青石路',c:1e7,b:.03,d:'從村口鋪一條青石路到安平鎮，雨天也不怕泥濘。',fx:()=>''},
+ {k:'school',n:'興辦義學',c:2e7,b:.03,d:'請先生教全村孩子識字，不收束脩。',fx:()=>{S.study=(S.study||0)+30;S.rel.shen.f+=20;return '阿福學問 +30・沈硯之好感 +20'}},
+ {k:'temple',n:'重修土地廟',c:5e7,b:.03,d:'村頭的土地廟塌了半邊，重修廟宇，逢年過節有個去處。',fx:()=>''},
+ {k:'granary',n:'設立義倉',c:1.2e8,b:.04,d:'豐年存糧，荒年開倉，四鄉八里都不再餓肚子。',fx:()=>{for(const k in S.rel)S.rel[k].f+=20;return '鄉親好感各 +20'}}];
+const chaN=()=>CHA.filter(c=>(S.cha||{})[c.k]).length;
+const chaMult=()=>1+CHA.filter(c=>(S.cha||{})[c.k]).reduce((a,c)=>a+c.b,0);
+function chaCard(){if(S.yard<6)return '';S.cha=S.cha||{};return `<div class="card"><h3>鄉里善舉<span class="tag">${chaN()} / ${CHA.length}</span></h3><p class="muted">有了家底，也要照顧鄉里。每件善舉都會令楊家名望更高，所有收益永久提升。</p>${CHA.map(c=>`<div class="goal"><span class="t"><b>${c.n}</b>${S.cha[c.k]?'　<span class="tag g">已完成</span>':''}<br><span class="muted">${c.d}所有收益 +${Math.round(c.b*100)}%。</span></span>${S.cha[c.k]?'':`<button class="btn" data-cha="${c.k}" style="min-height:40px" ${S.money>=c.c?'':'disabled'}>出資<small>${fmt(c.c)}</small></button>`}</div>`).join('')}</div>`}
+function bindCha(s){s.querySelectorAll('[data-cha]').forEach(b=>b.onclick=()=>{const c=CHA.find(x=>x.k===b.dataset.cha);if(!c||S.money<c.c||(S.cha||{})[c.k])return;pay(c.c);S.cha=S.cha||{};S.cha[c.k]=S.day;const x=c.fx();snd('up');log('出資'+c.n+'。');toast(c.n+'完成！所有收益 +'+Math.round(c.b*100)+'%'+(x?'・'+x:''));save();openFac('village')})}
 const yardReady=()=>YARD[S.yard+1]&&YARD[S.yard+1]().every(c=>c[1]);
 
 /* ---------- 人際 ---------- */
@@ -561,14 +573,14 @@ const GOALS=[
  ['阿娘康復',()=>momOk(),200],['蓋起土坯房',()=>S.house>=2,300],['院子升到 3 級',()=>S.yard>=3,500],['作坊升到 1 級',()=>S.lv.workshop>=1,1000],
  ['還清全部欠債',()=>S.stage2&&S.loan<=0,1500],['院子升到 4 級',()=>S.yard>=4,3000],
  ['在安平鎮買一件工具',()=>Object.keys(S.tools||{}).length>=1,200],['請第一個長工',()=>hands()>=1,500],['任一人物升到 3 級',()=>Object.values(S.rel).some(r=>r.lv>=3),2000],['後山升到 12 級',()=>S.lv.mountain>=12,5000],
- ['蓋起三合院',()=>S.house>=4,20000],['院子升到 5 級',()=>S.yard>=5,60000],['古茶園升到 1 級',()=>S.lv.tea>=1,80000],['買齊所有工具',()=>TOOLS.every(t=>hasT(t.k)),150000],['古茶園升到 10 級',()=>S.lv.tea>=10,400000],['開設楊家茶號',()=>S.ts.open,100000],['賣出第一斤貢茶',()=>(S.ts.soldG||0)>=1,300000],['院子升到 6 級',()=>S.yard>=6,500000],['累計賺 1 萬兩',()=>S.earned>=1e7,1000000]];
+ ['蓋起三合院',()=>S.house>=4,20000],['院子升到 5 級',()=>S.yard>=5,60000],['古茶園升到 1 級',()=>S.lv.tea>=1,80000],['買齊所有工具',()=>TOOLS.every(t=>hasT(t.k)),150000],['古茶園升到 10 級',()=>S.lv.tea>=10,400000],['開設楊家茶號',()=>S.ts.open,100000],['賣出第一斤貢茶',()=>(S.ts.soldG||0)>=1,300000],['院子升到 6 級',()=>S.yard>=6,500000],['累計賺 1 萬兩',()=>S.earned>=1e7,1000000],['完成第一件鄉里善舉',()=>chaN()>=1,800000],['院子升到 7 級',()=>S.yard>=7,2000000],['院子升到 8 級',()=>S.yard>=8,6000000],['院子升到 9 級',()=>S.yard>=9,20000000]];
 const goalDone=()=>S.goal<GOALS.length&&GOALS[S.goal][1]();
 
 /* ---------- 劇情 ---------- */
 const STORY=[
  ['intro','寒春','開局'],['li','李婆婆看病','第 2 天'],['lu','山中獵戶','第 2 天後到後山採藥'],['diary','阿爸的手記','第 6 天'],
  ['wang','王嬸催債','第 14 天'],['momup','阿娘好轉','阿娘病情達 60'],['momok','阿娘康復','阿娘病情達 100'],['due1','清算之日','第 28 天'],
- ['tea','古茶傳聞','陸野升到 3 級'],['f_qingming','清明・掃墓','第 20 天'],['f_duanwu','端午','第 33 天'],['f_qixi','七夕','第 50 天'],['f_zhongqiu','中秋','第 71 天'],['f_chuxi','除夕','第 112 天'],['due2','秋收之約','第 84 天'],['y2','院子二級・糊口','院子升到 2 級'],['y3','院子三級・溫飽','院子升到 3 級'],['y4','院子四級・小康','院子升到 4 級'],['y5','院子五級・殷實','院子升到 5 級'],['ts_open','楊家茶號開張','開設縣城茶號'],['y6','院子六級・富農','院子升到 6 級'],['c_rope','古茶之謎・崖下斷繩','後山 6 級'],['c_map','古茶之謎・半張山圖','找到半張山圖'],['c_rub','古茶之謎・手記拓印','沈硯之 3 級'],['c_ledger','古茶之謎・假地契','張大戶 3 級'],['c_wang','古茶之謎・王嬸的心事','還清王家欠債'],['c_final','古茶之謎・對質','院子 4 級・集齊五條線索'],['scholar','阿福考中童生','阿福學問達 120'],['teafame','茶號名揚縣城','茶號升到百年名號']];
+ ['tea','古茶傳聞','陸野升到 3 級'],['f_qingming','清明・掃墓','第 20 天'],['f_duanwu','端午','第 33 天'],['f_qixi','七夕','第 50 天'],['f_zhongqiu','中秋','第 71 天'],['f_chuxi','除夕','第 112 天'],['due2','秋收之約','第 84 天'],['y2','院子二級・糊口','院子升到 2 級'],['y3','院子三級・溫飽','院子升到 3 級'],['y4','院子四級・小康','院子升到 4 級'],['y5','院子五級・殷實','院子升到 5 級'],['ts_open','楊家茶號開張','開設縣城茶號'],['y6','院子六級・富農','院子升到 6 級'],['y7','院子七級・鄉紳','院子升到 7 級'],['y8','院子八級・一方富戶','院子升到 8 級'],['y9','院子九級・富甲一方','院子升到 9 級'],['c_rope','古茶之謎・崖下斷繩','後山 6 級'],['c_map','古茶之謎・半張山圖','找到半張山圖'],['c_rub','古茶之謎・手記拓印','沈硯之 3 級'],['c_ledger','古茶之謎・假地契','張大戶 3 級'],['c_wang','古茶之謎・王嬸的心事','還清王家欠債'],['c_final','古茶之謎・對質','院子 4 級・集齊五條線索'],['scholar','阿福考中童生','阿福學問達 120'],['teafame','茶號名揚縣城','茶號升到百年名號']];
 const EV={
  intro:[{cg:'cg_opening',t:'大胤永和七年，春寒料峭。\n蘆塘村村尾，一間破茅屋在風裏吱呀作響。'},
   {t:'你叫{N}，十六歲。\n去年秋天，阿爸上山採藥，再也沒有回來——村裏人說，他失足跌下了山崖。'},
@@ -593,6 +605,9 @@ const EV={
  y4:[{cg:'cg_repay',t:'青磚瓦屋立在村尾，欠債一文不剩。\n當年那個捧著半碗糙米的姑娘，如今是村裏人口中的「楊家」。<span class="tip">院子升到 4 級・小康。下一步：蓋三合院、查清古茶的秘密。</span>'}],
  scholar:[{cg:'cg_scholar',np:1,t:'縣城考棚外，紅榜一貼出來，人群就湧了上去。\n阿福擠在最前面，突然跳起來：「姐！娘！有我！有我呀！」'},{np:1,s:'mom',t:'阿娘捂著嘴，眼淚一直掉：「你阿爸要是看見……」'},{np:1,s:'shen',t:'沈先生拱手笑道：「楊家出了讀書人。往後的路，就寬了。」<span class="tip">阿福考中童生：所有收益 +5%，張大戶好感 +30。</span>'}],
  teafame:[{cg:()=>S.f.fsGone?'cg_teafame':'cg_teashop',np:1,t:'縣太爺派人送來一塊蓋著紅布的匾額。\n紅布一揭，滿街的人都喝起采來——楊家茶號，成了縣城的百年名號。'},{np:1,s:'me',t:()=>S.f.fsGone?'你接過匾額，回頭望了一眼街對面——福盛茶行的大門，早已落了灰。':'你接過匾額，回頭望了一眼街對面——福盛茶行的掌櫃站在門口，臉色鐵青，轉身關上了門。'+'<span class="tip">茶號升到「百年名號」。</span>'}],
+ y7:[{cg:'map_lv7',np:1,t:'新修的門樓立起來那天，一對石獅子蹲在門口。\n路過的人都放慢腳步：「這就是楊家？」'},{s:'zhang',t:'張大戶親自登門，拱手道：「{n}，往後鄉裏的大事，還要請楊家一起商量。」<span class="tip">院子升到 7 級・鄉紳：所有收益 +10%。</span>'}],
+ y8:[{cg:'map_lv8',np:1,t:'後院挖了一池荷花，架上小石橋；馬廄裏多了一匹棗紅馬，一輛有篷的馬車。\n阿福在池邊背書，聲音清亮。'},{s:'mom',t:'阿娘坐在亭子裏，看著滿院子忙進忙出的人，輕聲說：「你阿爸要是看見……」她沒說下去，只是笑了。<span class="tip">院子升到 8 級・一方富戶：所有收益 +10%。</span>'}],
+ y9:[{cg:'map_lv9',np:1,t:'大宅落成，紅門高懸，村口立起一座石牌坊。\n十二文錢起家的楊家，如今是四鄉八里數一數二的人家。'},{s:'fu',t:'阿福拉著你的手站在門樓下：「姐，那間破茅屋，我們還留著嗎？」'},{np:1,s:'me',t:'你望向山坡。那間茅屋還在，屋頂的洞早補好了。\n「留著。」你說，「那是楊家的根。」<span class="tip">院子升到 9 級・富甲一方：家業圓滿！所有收益 +10%。</span>'}],
  y6:[{cg:'cg_manor',np:1,t:'新宅落成那天，鞭炮從早響到晚。\n鄉親們擠滿門口道賀——遠處那間破茅屋，還靜靜立在山坡上。'},{cg:'cg_teashop',t:()=>'「楊家茶號」的招牌在縣城立穩了。\n'+(S.f.fsGone?'福盛茶行封鋪之後，縣城的茶客都認準了楊家。':'連福盛茶行的掌櫃路過，都要停下來看兩眼。')+'<span class="tip">院子升到 6 級・富農：所有收益 +10%。</span>'}],
  ts_open:[{cg:'cg_teashop',t:'縣城東街，一間小小的鋪面。你把阿爸的舊藥簍掛在門邊，點起第一爐炭火。'},{s:'zhang',t:()=>'張大戶親自來道賀：「楊家丫頭，做茶葉買賣，貨要真、價要公。」\n'+(S.f.fsGone?'他指指對面：「福盛茶行封了，這條街的茶客，往後就看你的本事。」':S.f.truth===1?'他壓低聲音：「王守財搬到縣城，聽說入了福盛茶行的股。對面那家，你當心。」':'他壓低聲音：「對面的福盛茶行，背後是王守財。你當心。」')+'<span class="tip">茶號開張：古茶園採下的茶青可以焙成粗茶、上茶、貢茶，擺上貨架賣給客人。</span>'}],
  y5:[{cg:'cg_tea',np:1,t:'你帶著長工上了東坡，砍去纏繞的藤蔓，清出一條小路。\n百年老茶樹在霧裏靜靜站著，像在等一個人回來。'},{s:'lu',t:'陸野望著茶林：「你阿爸要是看見，會高興的。」\n<span class="tip">院子升到 5 級・殷實：後山面板解鎖「東坡古茶園」。</span>'}]
@@ -799,7 +814,7 @@ function buildMap(){
 function setSpr(sp){const d=SPREL[sp.k];if(!d)return;const n='spr_'+sp.k+(S&&S.yard>=6?(sp.k==='fu'?'3':'2'):sp.k==='fu'&&S&&S.yard>=3?'2':'');if(d.dataset.n===n)return;tryImg(n,ok=>{if(ok){d.dataset.n=n;d.innerHTML=`<img src="img/${n}.webp" alt=""><span>${sp.n}</span>`}})}
 function renderMap(){
   if(!SIGNEL)buildMap();
-  const m=Math.min(6,S.yard);if(renderMap._y!==S.yard){renderMap._y=S.yard;setAva();SPRS.forEach(setSpr);setTimeout(placeMap,0)}
+  const m=Math.min(9,S.yard);if(renderMap._y!==S.yard){renderMap._y=S.yard;setAva();SPRS.forEach(setSpr);setTimeout(placeMap,0)}
   setImg($('#mapImg'),$('#mapFb'),'map_lv'+m);
   for(const s of SIGNS){
     if(s.k==='tea'){const h=!(S.ts&&S.ts.open);if(SIGNEL.tea.el.hidden!==h){SIGNEL.tea.el.hidden=h;setTimeout(placeMap,0)}if(h)continue}
@@ -860,7 +875,7 @@ function floatAt(x,y,t){if(!MB)return;const p=mp(x,y),e=mk('div','float',t);e.st
 /* ---------- 面板 ---------- */
 let curPanel=null;
 const PKEY_={};const PKEY={'種植':'field','蘆塘河':'river','後山':'mountain','養殖':'coop','作坊':'workshop','房子':'house','家業':'yard','村中':'village','安平鎮':'town'};
-function bannerHtml(title){if(title==='楊家茶號'&&imgOk.cg_teashop)return '<div class="banner" style="background-image:url(img/cg_teashop.webp);background-size:cover;background-position:50% 40%"></div>';const k=PKEY[title],sg=SIGNS.find(x=>x.k===k),m=Math.min(6,S.yard);if(!sg||!imgOk['map_lv'+m])return '';const FOC={house:[22,56],yard:[68,64],village:[60,86],town:[22,88],field:[80,36],coop:[16,28],workshop:[48,28]};const fo=(S.yard>=4&&{house:[20,52],workshop:[50,36],coop:[18,34]}[k])||FOC[k]||[sg.x,sg.y];const f=1.9,x=fo[0]/100,y=Math.min(.92,fo[1]/100),bw=f,bh=f*1.777*(window.innerWidth||390)/118*(118/(window.innerWidth||390));const px=clamp((x*f-.5)/(f-1),0,1)*100;const ratio=f*1.777*((Math.min(window.innerWidth,540)-12)/118);const py=clamp((y*ratio-.5)/(ratio-1),0,1)*100;return `<div class="banner" style="background-image:url(img/map_lv${m}.webp);background-size:${f*100}% auto;background-position:${px.toFixed(1)}% ${py.toFixed(1)}%"><span>${k==='field'?SEAS[season()]+'季・'+Object.keys(CROPS).filter(c=>cropOk(c)&&inSeason(c)).map(c=>CROPS[c].n).join('、')+' 當造':''}</span></div>`}
+function bannerHtml(title){if(title==='楊家茶號'&&imgOk.cg_teashop)return '<div class="banner" style="background-image:url(img/cg_teashop.webp);background-size:cover;background-position:50% 40%"></div>';const k=PKEY[title],sg=SIGNS.find(x=>x.k===k),m=Math.min(9,S.yard);if(!sg||!imgOk['map_lv'+m])return '';const FOC={house:[22,56],yard:[68,64],village:[60,86],town:[22,88],field:[80,36],coop:[16,28],workshop:[48,28]};const fo=(S.yard>=4&&{house:[20,52],workshop:[50,36],coop:[18,34]}[k])||FOC[k]||[sg.x,sg.y];const f=1.9,x=fo[0]/100,y=Math.min(.92,fo[1]/100),bw=f,bh=f*1.777*(window.innerWidth||390)/118*(118/(window.innerWidth||390));const px=clamp((x*f-.5)/(f-1),0,1)*100;const ratio=f*1.777*((Math.min(window.innerWidth,540)-12)/118);const py=clamp((y*ratio-.5)/(ratio-1),0,1)*100;return `<div class="banner" style="background-image:url(img/map_lv${m}.webp);background-size:${f*100}% auto;background-position:${px.toFixed(1)}% ${py.toFixed(1)}%"><span>${k==='field'?SEAS[season()]+'季・'+Object.keys(CROPS).filter(c=>cropOk(c)&&inSeason(c)).map(c=>CROPS[c].n).join('、')+' 當造':''}</span></div>`}
 let NAVON=null,NAVP=null;function navMark(){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===NAVON))}
 function panel(title,html,after){const same=curPanel&&curPanel.title===title&&!$('#sheet').hidden;NAVON=NAVP||(same?NAVON:null);NAVP=null;navMark();const str=bannerHtml(title)+(typeof html==='function'?html():html);if(same&&curPanel.str===str)return;const prev=same?($('#sheet .pb')||{}).scrollTop||0:0;curPanel={title,str,after,auto:['楊家茶號','活計','種植','蘆塘河','後山','養殖','作坊','房子','家業','村中','目標'].includes(title)};if(!same)snd('open');const s=$('#sheet');s.hidden=false;s.innerHTML=`<div class="panel${same?'':' anim'}"><div class="ph"><h2>${title}</h2><button class="x" data-close aria-label="關閉">關閉</button></div><div class="pb">${str}</div></div>`;s.onclick=e=>{if(e.target===s||e.target.closest('[data-close]'))closePanel()};const pb=s.querySelector('.pb');if(pb)pb.scrollTop=prev;if(after)after(s)}
 function closePanel(){$('#sheet').hidden=true;curPanel=null;NAVON=null;navMark();render();snd('click')}
@@ -919,12 +934,12 @@ function openFac(k){if(k==='tea')return openTs();reopen=()=>openFac(k);
       ${rl('zhang')>=2?`<div class="card"><h3>張大戶・借錢<span class="tag">已借 ${fmt(S.loan)}</span></h3><div class="row"><button class="btn wood" data-loan="100" ${S.loan<1000?'':'disabled'}>借 100 文</button><button class="btn" data-repay="1" ${S.loan>0&&S.money>=1?'':'disabled'}>還借款</button></div></div>`:''}
       ${S.yard>=3?`<div class="card"><h3>長工<span class="tag">${hands()} / 5 人</span></h3><p class="muted">長工不用你的體力，可以派去採藥、種田、餵雞或者作坊。每天早上發工錢，共 ${handWage()} 文。</p>${hands()<5?`<div class="row"><button class="btn wood" id="hire" ${S.money>=handCost()?'':'disabled'}>請男工<small>${fmt(handCost())}・日薪 +${15*(hands()+1)}</small></button><button class="btn wood" id="hireF" ${S.money>=handCost()?'':'disabled'}>請女工<small>${fmt(handCost())}・日薪 +${Math.round(12*(hands()+1))}</small></button></div>`:'<p class="muted">人手已滿。</p>'}
       ${S.yard>=4?(S.yuzhen?'<p class="muted"><img src="img/ava_maid5.webp" alt="" style="width:28px;height:28px;border-radius:4px;vertical-align:-8px;margin-right:4px">繡娘玉珍：女管事，女工效率 +10%，每天人工 60 文。</p>':`<div class="goal"><img src="img/ava_maid5.webp" alt="" style="width:44px;height:44px;border-radius:6px;border:1px solid #d4ac5a"><span class="t"><b>繡娘玉珍</b><br><span class="muted">縣城有名的繡娘，願意來做女管事：所有女工效率 +10%（不佔長工名額）</span></span><button class="btn" id="hireYZ" style="min-height:40px" ${S.money>=handCost()*2?'':'disabled'}>請<small>${fmt(handCost()*2)}</small></button></div>`):''}</div>`:''}
-      ${handCard()}${landCard()}
+      ${chaCard()}${handCard()}${landCard()}
       <div class="card"><h3>鄉親</h3><p class="muted">拜訪、送禮、升級人物關係。</p><button class="btn wood" id="toRel">打開人際關係</button></div>`,s=>{
       s.querySelectorAll('[data-pay]').forEach(b=>b.onclick=()=>{const a=b.dataset.pay==='all'?Math.min(Math.floor(S.money),left):Math.min(+b.dataset.pay,left);if(a<=0||S.money<a)return;snd('coin');pay(a);S.debt+=a;log('還王家 '+a+' 文。');if(S.debt>=500&&!S.stage1){S.stage1=true;toast('首期 500 文還清了！')}if(S.debt>=3000&&!S.stage2){S.stage2=true;toast('王家的債全部還清了！')}save();openFac('village')});
       s.querySelectorAll('[data-loan]').forEach(b=>b.onclick=()=>{S.loan+=100;earn(100);S.earned-=100;log('向張大戶借 100 文。');save();openFac('village')});
       s.querySelectorAll('[data-repay]').forEach(b=>b.onclick=()=>{const a=Math.min(Math.floor(S.money),S.loan);pay(a);S.loan-=a;save();openFac('village')});
-      s.querySelector('#toRel').onclick=()=>openRel();bindLand(s);
+      s.querySelector('#toRel').onclick=()=>openRel();bindLand(s);bindCha(s);
       const hire=g=>{const c=handCost();if(S.money<c)return;snd('up');pay(c);const C=crew();const used=C.filter(x=>x.g===g).map(x=>x.n);let n=0;while(used.includes(n))n++;S.hands=hands()+1;C.push({g,n});if(!S.duty)S.duty=[];S.duty[C.length-1]=g==='f'?(S.yard>=3?'ws':'coop'):'herb';log('請了'+crewName(C[C.length-1])+'（'+(g==='f'?'女工':'男工')+'）。');toast(crewName(C[C.length-1])+'上工了！');save();openFac('village')};
       const hi=s.querySelector('#hire');if(hi)hi.onclick=()=>hire('m');const hf=s.querySelector('#hireF');if(hf)hf.onclick=()=>hire('f');
       const yz=s.querySelector('#hireYZ');if(yz)yz.onclick=()=>{const c=handCost()*2;if(S.money<c)return;pay(c);S.yuzhen=1;snd('up');log('請了繡娘玉珍做女管事。');toast('繡娘玉珍到任！');save();openFac('village')};
@@ -1845,7 +1860,7 @@ $('#sheet').addEventListener('pointerdown',()=>{panelBusy=true});$('#sheet').add
 window.addEventListener('resize',layout);
 setImg($('#titleImg'),$('#titleFb'),'title');
 for(let i=0;i<12;i++){const p=document.createElement('i');p.className='petal';p.style.left=(Math.random()*110)+'%';p.style.animationDuration=(7+Math.random()*7)+'s';p.style.animationDelay=(-Math.random()*12)+'s';p.style.transform='scale('+(.6+Math.random()*.7)+')';$('#title').append(p)}
-const ALLIMG=['map_lv1','cg_cliff','cg_court','chr_zhou','map_lv2','map_lv3','map_lv4','map_lv5','map_lv6','chr_he3','ava_he3','cg_fusheng','title','cg_opening','cg_repay','cg_qingming','cg_duanwu','cg_qixi','cg_zhongqiu','cg_chuxi','cg_tea','cg_storm','chr_he','chr_mom','chr_fu','chr_he2','chr_mom2','chr_fu2','ava_he2','spr_fu2','cg_teashop','ava_tao','ava_li','ava_lu','ava_shen','ava_zhang','chr_wang','chr_li','chr_tao','chr_lu','chr_shen','chr_zhang','spr_fu','spr_dog','ava_he','ic_seed1','ic_seed2','ic_sp','ic_vg','ic_rb','ic_sb','ic_xm','ic_rc','ic_ct','ic_rice','ic_barn','ic_carry','ic_water','ic_hoe','ic_seeds','ic_coin','ic_rain','ic_sun','ic_egg','ic_chick','ic_feed','ic_cloth','ic_tofu','ic_wine','ic_oil','ic_charcoal','ic_order','ic_shrimp','ic_herb','ic_twig','ic_berry','ic_mush','ic_nest','tr_shen','tr_lingzhi','tr_heshouwu','tr_root','tr_pearl','tr_carp','tr_mirror','tr_conch','tr_pipe','tr_tag','tr_map','tr_bell','tr_tao','tr_li','tr_lu','tr_shen2','tr_zhang','tr_box','ui_goal','ui_music','ui_story','ui_job','ui_rel','ui_yard','ui_book','ui_set','ui_rest','ic_fish','ic_eel','ic_clam','ic_carp','ic_trap','ic_surge','ic_shoal','ic_reed','ic_pool','ic_bed','ic_hare','ic_embr','ic_pick','ic_f_bed','ic_f_stove','ic_f_vat','ic_f_desk','ic_f_shrine','ic_f_loom','ic_fruit','ic_herbs','ic_l_orch','ic_l_pond','ic_l_herb','ic_l_rent','chr_he4','chr_mom3','chr_fu3','spr_fu3','spr_dog2','ava_he4','ava_mom3','ava_fu3','cg_manor','cg_scholar','cg_feast','cg_teafame','ic_saltegg','ic_dryfish','ic_paste','ic_preserve','ic_furu','ic_fwine','ic_mwine','ic_quilt','ic_gift','ava_maid0','ava_maid1','ava_maid2','ava_maid3','ava_maid4','ava_maid5'];
+const ALLIMG=['map_lv1','cg_cliff','cg_court','chr_zhou','map_lv2','map_lv3','map_lv4','map_lv5','map_lv6','map_lv7','map_lv8','map_lv9','chr_he3','ava_he3','cg_fusheng','title','cg_opening','cg_repay','cg_qingming','cg_duanwu','cg_qixi','cg_zhongqiu','cg_chuxi','cg_tea','cg_storm','chr_he','chr_mom','chr_fu','chr_he2','chr_mom2','chr_fu2','ava_he2','spr_fu2','cg_teashop','ava_tao','ava_li','ava_lu','ava_shen','ava_zhang','chr_wang','chr_li','chr_tao','chr_lu','chr_shen','chr_zhang','spr_fu','spr_dog','ava_he','ic_seed1','ic_seed2','ic_sp','ic_vg','ic_rb','ic_sb','ic_xm','ic_rc','ic_ct','ic_rice','ic_barn','ic_carry','ic_water','ic_hoe','ic_seeds','ic_coin','ic_rain','ic_sun','ic_egg','ic_chick','ic_feed','ic_cloth','ic_tofu','ic_wine','ic_oil','ic_charcoal','ic_order','ic_shrimp','ic_herb','ic_twig','ic_berry','ic_mush','ic_nest','tr_shen','tr_lingzhi','tr_heshouwu','tr_root','tr_pearl','tr_carp','tr_mirror','tr_conch','tr_pipe','tr_tag','tr_map','tr_bell','tr_tao','tr_li','tr_lu','tr_shen2','tr_zhang','tr_box','ui_goal','ui_music','ui_story','ui_job','ui_rel','ui_yard','ui_book','ui_set','ui_rest','ic_fish','ic_eel','ic_clam','ic_carp','ic_trap','ic_surge','ic_shoal','ic_reed','ic_pool','ic_bed','ic_hare','ic_embr','ic_pick','ic_f_bed','ic_f_stove','ic_f_vat','ic_f_desk','ic_f_shrine','ic_f_loom','ic_fruit','ic_herbs','ic_l_orch','ic_l_pond','ic_l_herb','ic_l_rent','chr_he4','chr_mom3','chr_fu3','spr_fu3','spr_dog2','ava_he4','ava_mom3','ava_fu3','cg_manor','cg_scholar','cg_feast','cg_teafame','ic_saltegg','ic_dryfish','ic_paste','ic_preserve','ic_furu','ic_fwine','ic_mwine','ic_quilt','ic_gift','ava_maid0','ava_maid1','ava_maid2','ava_maid3','ava_maid4','ava_maid5'];
 {const EAR=['title','map_lv1','cg_opening','chr_he','chr_mom','chr_fu','chr_wang','ava_he'];let done=0;const nb=$('#btnNew'),lb=$('#btnLoad'),sm=nb.querySelector('small'),orig=sm.textContent;nb.disabled=true;lb.disabled=true;
  tryImg('title',ok=>{if(ok){const e=$('#embImg');e.src='img/title.webp';e.hidden=false}});
  const TIPS=['雞叫頭遍，灶上的番薯粥快煮好了……','後山的晨霧正在散開……','阿福揉著眼睛，在門口等你……','蘆塘河邊，竹魚簍沉在水裏……','王嬸的腳步聲，越來越近了……','阿娘又咳了兩聲，你趕緊起身……'];let ti=Math.floor(Math.random()*TIPS.length);$('#ldTip').textContent=TIPS[ti];
@@ -1865,13 +1880,13 @@ function start(s,isNew){
   
   if(!isNew){const away=(Date.now()-S.last)/1000;if(away>10)offline(away)}
   finishJobs();
-  lastTick=Date.now();render();tryImg('map_lv'+Math.min(6,S.yard),()=>runQueue());
+  lastTick=Date.now();render();tryImg('map_lv'+Math.min(9,S.yard),()=>runQueue());
 }
 // 李婆婆看診後才可抓藥
 $('#btnNew').onclick=()=>{start(fresh('小花'),true);save()};
 $('#btnLoad').onclick=()=>start(old,false);
 /* ---------- 自動更新 ---------- */
-const VER='202611291728';let verBusy=false,verAt=0;
+const VER='202611291741';let verBusy=false,verAt=0;
 async function checkVer(manual){if(verBusy||Date.now()-verAt<60000||location.protocol==='file:')return;verBusy=true;verAt=Date.now();
  try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const j=await r.json();if(j.v&&j.v!==VER){try{S&&save()}catch(e){}try{toast('有新版本，正在更新……')}catch(e){}setTimeout(()=>{const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())},900)}else if(manual)toast('已經係最新版本：'+VER)}}catch(e){if(manual)toast('連唔到網絡，稍後再試')}verBusy=false}
 {const lv=document.getElementById('ldV');if(lv)lv.textContent='版本 '+VER}document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer()});setTimeout(checkVer,3000);setInterval(checkVer,10*60000);

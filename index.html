@@ -476,7 +476,7 @@ function fresh(given){return migrate({v:2,given,money:12,earned:0,day:1,t:0,sta:
 const nick=()=>'阿'+S.given.slice(-1);
 const T=s=>s.replace(/\{n\}/g,nick()).replace(/\{N\}/g,'楊'+S.given);
 function save(){S.last=Date.now();try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}}
-function migrate(s){if(s.given==='禾')s.given='小花';s.quests=[];if(s.f)s.f.qOffer=null;if(s.queue)s.queue=s.queue.filter(x=>x!=='quest');if(s.storyN==null&&s.seen)s.storyN=STORY.filter(x=>s.seen.includes(x[0])).length;s.ts=Object.assign({open:false,lv:1,rep:20,leaf:0,stock:{c:0,u:0,g:0},price:{c:1,u:1,g:1},batch:null,master:0,clerk:0,comp:0,today:0,total:0,acc:{c:0,u:0,g:0},soldG:0},s.ts||{});s.quests=s.quests||[];s.qdone=s.qdone||{};s.tr=s.tr||{};s.jobs=s.jobs||[];s.jc=s.jc||{};s.wood=s.wood||0;s.lv.tea=s.lv.tea||0;s.tools=s.tools||{};s.hands=s.hands||0;s.duty=s.duty||[];s.lands=s.lands||[];if(!s.plots){const n=Math.min(12,2+Math.ceil((s.lv.field||0)/2));s.plots=[];for(let i=0;i<n;i++)s.plots.push({s:s.lv.field>0?1:0})}s.inv=s.inv||{};if(s.rice==null)s.rice=s.lv.field>0?10:6;if(!s.px)s.px={};s.ws=s.ws||[];s.orders=s.orders||[];s.rv=s.rv||{};if(s.feed==null){s.feed=Math.ceil((s.lv.coop||0)*2*5);s.chicks=0;s.fedR=1;s.hatch=0}return s}
+function migrate(s){if(s.ts&&s.ts.open&&s.ts.xp===undefined)s.ts.xp=(s.ts.soldG?60:s.ts.total>0?8:0);if(s.given==='禾')s.given='小花';s.quests=[];if(s.f)s.f.qOffer=null;if(s.queue)s.queue=s.queue.filter(x=>x!=='quest');if(s.storyN==null&&s.seen)s.storyN=STORY.filter(x=>s.seen.includes(x[0])).length;s.ts=Object.assign({open:false,lv:1,rep:20,leaf:0,stock:{c:0,u:0,g:0},price:{c:1,u:1,g:1},batch:null,master:0,clerk:0,comp:0,today:0,total:0,acc:{c:0,u:0,g:0},soldG:0},s.ts||{});s.quests=s.quests||[];s.qdone=s.qdone||{};s.tr=s.tr||{};s.jobs=s.jobs||[];s.jc=s.jc||{};s.wood=s.wood||0;s.lv.tea=s.lv.tea||0;s.tools=s.tools||{};s.hands=s.hands||0;s.duty=s.duty||[];s.lands=s.lands||[];if(!s.plots){const n=Math.min(12,2+Math.ceil((s.lv.field||0)/2));s.plots=[];for(let i=0;i<n;i++)s.plots.push({s:s.lv.field>0?1:0})}s.inv=s.inv||{};if(s.rice==null)s.rice=s.lv.field>0?10:6;if(!s.px)s.px={};s.ws=s.ws||[];s.orders=s.orders||[];s.rv=s.rv||{};if(s.feed==null){s.feed=Math.ceil((s.lv.coop||0)*2*5);s.chicks=0;s.fedR=1;s.hatch=0}return s}
 /* ---------- 雲端存檔 ---------- */
 let CLOUD=null,cloudAt=0,cloudBusy=false,cloudOk=null;
 async function cloudInit(){
@@ -1461,7 +1461,17 @@ function openTr(){reopen=null;$('#trDot').hidden=true;
 
 
 /* ---------- 楊家茶號 ---------- */
-const TG={c:{n:'粗茶',p:600,leaf:1,out:1,sec:60,base:6,q:1},u:{n:'上茶',p:1800,leaf:2,out:1,sec:180,base:3,q:2},g:{n:'貢茶',p:6000,leaf:4,out:1,sec:480,base:.8,q:3,lv:2}};
+const TG={c:{n:'粗茶',p:600,leaf:1,out:1,sec:60,base:6,q:1},u:{n:'上茶',p:1800,leaf:2,out:1,sec:180,base:3,q:2},g:{n:'貢茶',p:6000,leaf:4,out:1,sec:480,base:.8,q:3}};
+const TSK=[0,8,25,60,120,220],TSKN=['學徒','生手','熟手','老手','焙茶師傅','一代茶師'];
+const tsk=()=>{const x=S.ts.xp||0;let l=0;for(let i=0;i<TSK.length;i++)if(x>=TSK[i])l=i;return l};
+function tLock(g){const ts=S.ts;if(g==='u'){if(tsk()<1)return '焙茶手藝「生手」';if(ts.lv<2)return '茶號擴建成小鋪'}
+ if(g==='g'){if(tsk()<3)return '焙茶手藝「老手」';if(ts.lv<3)return '茶號擴建成茶莊';if(ts.rep<40)return '名聲 40'}return ''}
+const leafSeason=()=>[1.2,1,.9,.4][season()];
+const bakeSeason=()=>season()===0?1.2:1;
+function tsOrderNew(){const gs=['c','u','g'].filter(g=>!tLock(g));const g=gs[Math.floor(Math.random()*gs.length)];const W=[['城東王老爺','家裏辦壽宴'],['福來酒樓','新開了雅座'],['縣學的先生們','開詩會'],['路過的徽州客商','要帶回老家'],['李員外家','嫁女兒要回禮'],['縣衙師爺','要招待上官']][Math.floor(Math.random()*6)];
+ const n={c:[16,30],u:[6,14],g:[2,5]}[g];S.ts.ord={g,n:n[0]+Math.floor(Math.random()*(n[1]-n[0]+1)),who:W[0],why:W[1],due:S.day+3,m:g==='g'?2:1.7,rep:g==='g'?6:g==='u'?4:2}}
+function tsOrdCard(){const o=S.ts.ord;if(!o)return `<div class="card"><h3>茶客訂單</h3><p class="muted">暫時沒有大單。熟客每隔幾天會上門訂茶，價錢比貨架好得多。</p></div>`;const ok=S.ts.stock[o.g]>=o.n,late=o.due-S.day;
+ return `<div class="card" style="box-shadow:inset 4px 0 0 #d4ac5a"><h3>茶客訂單<span class="tag">${late>0?'還有 '+late+' 天':'今天到期'}</span></h3><p style="margin:0 0 6px">${o.who}${o.why}，要訂 <b>${TG[o.g].n} ${o.n} 斤</b>。</p><p class="muted" style="margin:0 0 6px">報酬：每斤 ${fmt(Math.round(tsPrice(o.g)*o.m))}（貨架價 ×${o.m}）・名聲 +${o.rep}。逾期未交，名聲 −3。</p><button class="btn" id="tsOrd" ${ok?'':'disabled'}>交貨<small>存貨 ${Math.floor(S.ts.stock[o.g])} / ${o.n} 斤</small></button></div>`}
 const TSL=[null,{n:'攤位',c:0},{n:'小鋪',c:50000},{n:'茶莊',c:200000},{n:'楊家茶號',c:800000},{n:'百年名號',c:3000000}];
 const PRI=[{n:'低',m:.8,d:1.4},{n:'中',m:1,d:1},{n:'高',m:1.3,d:.6}];
 const tsCanOpen=()=>!S.ts.open&&S.yard>=5&&S.lv.tea>=1;
@@ -1470,11 +1480,11 @@ const leafBuyC=()=>Math.round(20*tsPrice('c')*.35);
 const leafCap=()=>100+S.ts.lv*100;
 const BATCH=20;
 function tsPrice(g){return Math.round(TG[g].p*PRI[S.ts.price[g]].m*(1+.02*Math.min(100,S.ts.rep)/10))}
-function tsDemand(g){const T=TG[g],ts=S.ts;if(T.lv&&ts.lv<T.lv)return 0;let d=T.base*(1+.5*(ts.lv-1))*(.5+ts.rep/100)*PRI[ts.price[g]].d*(1+.25*ts.clerk);if(ts.comp>=S.day&&g==='c')d*=.5;if(season()===0&&g!=='c')d*=1.3;if(season()===3)d*=1.15;return d}
+function tsDemand(g){const T=TG[g],ts=S.ts;if(tLock(g))return 0;let d=T.base*(1+.5*(ts.lv-1))*(.5+ts.rep/100)*PRI[ts.price[g]].d*(1+.25*ts.clerk);if(ts.comp>=S.day&&g==='c')d*=.5;if(season()===0&&g!=='c')d*=1.3;if(season()===3)d*=1.15;return d}
 function tsTick(dt){const ts=S.ts;if(!ts.open)return;
-  ts.leaf=Math.min(leafCap(),ts.leaf+leafRate()*dt);
+  ts.leaf=Math.min(leafCap(),ts.leaf+leafRate()*leafSeason()*dt);
   if(ts.batch){ts.bats=ts.bats||[];ts.bats.push(ts.batch);ts.batch=null}
-  if(ts.bats&&ts.bats.length){const now=Date.now();ts.bats=ts.bats.filter(b=>{if(now<b.end)return true;ts.stock[b.g]+=b.out;toast('焙好 '+b.out+' 斤'+TG[b.g].n);snd('coin');return false})}
+  if(ts.bats&&ts.bats.length){const now=Date.now();ts.bats=ts.bats.filter(b=>{if(now<b.end)return true;ts.stock[b.g]+=b.out;const l0=tsk();ts.xp=(ts.xp||0)+({c:1,u:3,g:6}[b.g]);toast((b.top?'上品！':'')+'焙好 '+b.out+' 斤'+TG[b.g].n);if(tsk()>l0)setTimeout(()=>toast('焙茶手藝升到「'+TSKN[tsk()]+'」！'+(tsk()===1?'可以焙上茶了':tsk()===3?'可以焙貢茶了':'焙茶更快')),900);snd('coin');return false})}
   for(const g in TG){ts.acc[g]+=tsDemand(g)/60*TSC*dt;while(ts.acc[g]>=1){ts.acc[g]--;if(ts.stock[g]<=0)continue;const n=g==='c'?Math.min(2,ts.stock[g]):1;ts.stock[g]-=n;const v=tsPrice(g)*n;earn(v);ts.today+=v;ts.total+=v;
     if(g==='u')ts.rep=Math.min(100,ts.rep+.15);if(g==='g'){ts.rep=Math.min(100,ts.rep+.6);ts.soldG=(ts.soldG||0)+1}
     if(ts.price[g]===2)ts.rep=Math.max(0,ts.rep-.1);if(ts.price[g]===0)ts.rep=Math.min(100,ts.rep+.05)}}
@@ -1482,15 +1492,15 @@ function tsTick(dt){const ts=S.ts;if(!ts.open)return;
 }
 const tsSlots=()=>Math.min(4,1+Math.floor(S.ts.lv/2)+(S.ts.master||0));
 const tsBusy=()=>(S.ts.bats||[]).length+(S.ts.batch?1:0);
-const tsSec=g=>TG[g].sec*(S.ts.master?.7:1)*(S.ts.master>1?.8:1);
-function tsBake(g){const ts=S.ts,T=TG[g];if(tsBusy()>=tsSlots()||ts.leaf<BATCH)return;if(T.lv&&ts.lv<T.lv)return;
-  ts.leaf-=BATCH;const sec=tsSec(g);ts.bats=ts.bats||[];ts.bats.push({g,start:Date.now(),end:Date.now()+sec*1000,out:BATCH/T.leaf});snd('click');save();openTs()}
+const tsSec=g=>TG[g].sec*(S.ts.master?.7:1)*(S.ts.master>1?.8:1)*(1-.05*tsk());
+function tsBake(g){const ts=S.ts,T=TG[g];if(tsBusy()>=tsSlots()||ts.leaf<BATCH)return;if(tLock(g))return;
+  ts.leaf-=BATCH;const sec=tsSec(g),top=Math.random()<.05*tsk();ts.bats=ts.bats||[];ts.bats.push({g,top,start:Date.now(),end:Date.now()+sec*1000,out:Math.round(BATCH/T.leaf*bakeSeason()*(top?1.25:1))});snd('click');save();openTs()}
 const TSEV=[
  {id:'undercut',t:'對面福盛茶行掛出新牌子：粗茶一律減價三成。客人都往那邊走了。',ch:()=>[{t:'粗茶也改成低價',f:()=>{S.ts.price.c=0;closeDlg('你也掛出了低價牌，客人又回來了一些。')}},{t:'不理，靠貨真價實',sub:'兩天內粗茶客人減半',wood:1,f:()=>{S.ts.comp=S.day+1;closeDlg()}}]},
  {id:'rumor',t:'縣城裏傳出閒話：楊家茶號的茶摻了陳葉。',ch:()=>[rl('shen')>=2?{t:'請沈硯之寫告示澄清',sub:'名聲 +5',f:()=>{S.ts.rep=Math.min(100,S.ts.rep+5);closeDlg('沈先生的字貼在門口，看的人都點頭。')}}:null,S.ts.stock.u>=5?{t:'送 5 斤上茶給街坊試喝',sub:'名聲 +8',f:()=>{S.ts.stock.u-=5;S.ts.rep=Math.min(100,S.ts.rep+8);closeDlg('喝過的人都說，這茶是真的好。')}}:null,{t:'清者自清',sub:'名聲 −10',wood:1,f:()=>{S.ts.rep=Math.max(0,S.ts.rep-10);closeDlg('閒話傳了好幾天才散。')}}].filter(Boolean)},
  {id:'thief',t:'半夜，茶號後門的鎖被撬了。',ch:()=>[rl('lu')>=3?{t:'幸好陸野在守夜',f:()=>closeDlg('陸野把人追出兩條街，對方丟下一塊福盛茶行的腰牌。')}:null,{t:'清點損失',sub:'損失三成存茶',wood:1,f:()=>{for(const g in S.ts.stock)S.ts.stock[g]=Math.floor(S.ts.stock[g]*.7);closeDlg('少了三成茶葉，你咬著牙重新上架。')}}].filter(Boolean)},
  {id:'bigbuy',t:'縣太爺府上的管家進門：「老爺要宴客，上茶十斤，價錢加倍。」',ch:()=>[S.ts.stock.u>=10?{t:'接下這單',sub:'+'+fmt(tsPrice('u')*20),f:()=>{S.ts.stock.u-=10;const v=tsPrice('u')*20;earn(v);S.ts.today+=v;S.ts.rep=Math.min(100,S.ts.rep+5);closeDlg('管家滿意地走了。這單生意，讓楊家茶號在縣城出了名。')}}:null,{t:S.ts.stock.u>=10?'存貨要留給熟客':'存貨不夠，只能推掉',wood:1,f:()=>closeDlg()}].filter(Boolean)}];
-function tsDaily(){const ts=S.ts;if(!ts.open)return;ts.today=0;if(!S.f.fsGone&&S.day>=(ts.openDay||0)+2&&Math.random()<.25&&!S.queue.length){const e=TSEV[Math.floor(Math.random()*TSEV.length)];S.queue.push('ts_'+e.id)}}
+function tsDaily(){const ts=S.ts;if(!ts.open)return;ts.today=0;if(ts.ord&&S.day>ts.ord.due){ts.rep=Math.max(0,ts.rep-3);log('茶客訂單逾期，名聲 −3。');ts.ord=null;ts.ordNext=S.day+2}if(!ts.ord&&S.day>=(ts.ordNext||0)&&S.day>=(ts.openDay||0)+1){tsOrderNew();ts.ordNext=S.day+3}if(!S.f.fsGone&&S.day>=(ts.openDay||0)+2&&Math.random()<.25&&!S.queue.length){const e=TSEV[Math.floor(Math.random()*TSEV.length)];S.queue.push('ts_'+e.id)}}
 function openTs(){reopen=openTs;const ts=S.ts;
   if(!ts.open){const c=20000;panel('楊家茶號',`<div class="card"><h3>在縣城開茶號</h3><p class="muted">東坡的古茶，自己焙、自己賣，價錢比賣給茶商高得多。開張要租鋪面、置器具。</p><button class="btn" id="tsOpen" ${tsCanOpen()&&S.money>=c?'':'disabled'}>開張<small>需要 ${fmt(c)}</small></button></div>`,s=>{s.querySelector('#tsOpen').onclick=()=>{if(S.money<c)return;pay(c);ts.open=true;ts.openDay=S.day;snd('up');log('楊家茶號開張。');closePanel();queue('ts_open');runQueue()}});return}
   const nx=TSL[ts.lv+1],bts=ts.bats||[],full=tsBusy()>=tsSlots();
@@ -1498,20 +1508,21 @@ function openTs(){reopen=openTs;const ts=S.ts;
     <div class="bar"><u style="width:${ts.rep}%"></u></div>
     <div class="kv"><div><span>今天營收</span><b>${fmt(ts.today)}</b></div><div><span>累計營收</span><b>${fmt(ts.total)}</b></div></div>
     <p class="muted">名聲越高客人越多、茶價越好。賣上茶、貢茶會漲名聲；標高價會慢慢掉名聲。${ts.comp>=S.day?'<b style="color:var(--red)">福盛茶行正在壓價。</b>':''}</p>
-    ${nx?`<button class="btn wood" id="tsUp" ${S.money>=nx.c?'':'disabled'}>擴建成「${nx.n}」<small>${fmt(nx.c)}・客人 +50%${ts.lv+1===2?'・可製貢茶':''}・倉庫加大</small></button>`:''}</div>
-   <div class="card"><h3>焙茶</h3><div class="kv"><div><span>茶青存量</span><b>${Math.floor(ts.leaf)} / ${leafCap()} 斤</b></div><div><span>古茶園採收</span><b>${(leafRate()*60).toFixed(1)} 斤／分</b></div></div>
+    ${nx?`<button class="btn wood" id="tsUp" ${S.money>=nx.c?'':'disabled'}>擴建成「${nx.n}」<small>${fmt(nx.c)}・客人 +50%${ts.lv+1===2?'・可賣上茶':ts.lv+1===3?'・可賣貢茶':''}・倉庫加大</small></button>`:''}</div>
+   ${tsOrdCard()}
+   <div class="card"><h3>焙茶<span class="tag">手藝：${TSKN[tsk()]}</span></h3>${(()=>{const l=tsk(),x=ts.xp||0,nx2=TSK[l+1];return `<div class="bar" style="height:8px"><u style="width:${nx2?Math.min(100,(x-TSK[l])/(nx2-TSK[l])*100):100}%"></u></div><p class="muted" style="margin:2px 0 6px;font-size:12.5px">${nx2?'再焙 '+Math.ceil((nx2-x))+' 點升到「'+TSKN[l+1]+'」（粗茶 1 點、上茶 3 點、貢茶 6 點）':'手藝已到頂'}・焙茶快 ${5*l}%・上品機會 ${5*l}%</p>`})()}<p class="muted" style="margin:0 0 6px;font-size:12.5px">${['🌱 春茶時節：茶青多兩成，焙出的茶也多兩成','☀ 夏天：茶青照常','🍂 秋天：茶青略少','❄ 冬天：茶樹休眠，茶青只有四成'][season()]}</p><div class="kv"><div><span>茶青存量</span><b>${Math.floor(ts.leaf)} / ${leafCap()} 斤</b></div><div><span>古茶園採收</span><b>${(leafRate()*leafSeason()*60).toFixed(1)} 斤／分</b></div></div>
     <p class="muted" style="margin:4px 0">茶青由古茶園自動採收（後山升級古茶園可以採多些；離線都會採，最多計 1 小時）。等不及可以向山腳茶農收購。</p>
     <button class="btn wood" id="buyLeaf" style="margin-bottom:6px" ${S.money>=leafBuyC()&&ts.leaf+BATCH<=leafCap()?'':'disabled'}>向茶農收 20 斤茶青<small>${fmt(leafBuyC())}</small></button>
     <p class="muted" style="margin:2px 0">焙爐 ${bts.length}/${tsSlots()} 個（茶號每 2 級、每請一個茶師多一個，最多 4 個）</p>${bts.map(bt=>`<div><b>正在焙 ${TG[bt.g].n}</b>　<span class="muted">剩 ${Math.max(0,Math.ceil((bt.end-Date.now())/1000))} 秒</span><div class="jbar"><u style="width:${Math.min(100,(Date.now()-bt.start)/(bt.end-bt.start)*100)}%"></u></div></div>`).join('')}
-    <div class="row">${Object.entries(TG).map(([g,T])=>{const lock=T.lv&&ts.lv<T.lv;return `<button class="btn${g==='c'?' wood':''}" data-bake="${g}" ${full||ts.leaf<BATCH||lock?'disabled':''}>${T.n}<small>${lock?'茶號 2 級':BATCH+' 斤→'+BATCH/T.leaf+' 斤・'+Math.round(tsSec(g))+' 秒'}</small></button>`}).join('')}</div></div>
-   <div class="card"><h3>貨架</h3>${Object.entries(TG).map(([g,T])=>{const lock=T.lv&&ts.lv<T.lv;return `<div class="job${lock?' lock':''}"><div class="hd"><b>${T.n}</b><span class="muted">存貨 ${Math.floor(ts.stock[g])} 斤</span><span class="muted" style="margin-left:auto">每斤 ${fmt(tsPrice(g))}</span></div>
-     ${lock?'<span class="muted">茶號 2 級後才能製貢茶</span>':`<div class="row">${PRI.map((P,i)=>`<button class="btn ${ts.price[g]===i?'':'wood'}" style="min-height:38px" data-pr="${g}${i}">${P.n}價</button>`).join('')}</div><span class="muted">每分鐘約 ${tsDemand(g).toFixed(1)} 位客人${ts.stock[g]<=0?'・<b style="color:var(--red)">缺貨</b>':''}</span>`}</div>`}).join('')}</div>
+    <div class="row">${Object.entries(TG).map(([g,T])=>{const lock=tLock(g);return `<button class="btn${g==='c'?' wood':''}" data-bake="${g}" ${full||ts.leaf<BATCH||lock?'disabled':''}>${T.n}<small>${lock?'要'+lock:BATCH+' 斤→'+Math.round(BATCH/T.leaf*bakeSeason())+' 斤・'+Math.round(tsSec(g))+' 秒'}</small></button>`}).join('')}</div></div>
+   <div class="card"><h3>貨架</h3>${Object.entries(TG).map(([g,T])=>{const lock=tLock(g);return `<div class="job${lock?' lock':''}"><div class="hd"><b>${T.n}</b><span class="muted">存貨 ${Math.floor(ts.stock[g])} 斤</span><span class="muted" style="margin-left:auto">每斤 ${fmt(tsPrice(g))}</span></div>
+     ${lock?'<span class="muted">要'+lock+'才能焙、才能賣</span>':`<div class="row">${PRI.map((P,i)=>`<button class="btn ${ts.price[g]===i?'':'wood'}" style="min-height:38px" data-pr="${g}${i}">${P.n}價</button>`).join('')}</div><span class="muted">每分鐘約 ${tsDemand(g).toFixed(1)} 位客人${ts.stock[g]<=0?'・<b style="color:var(--red)">缺貨</b>':''}</span>`}</div>`}).join('')}</div>
    <div class="card"><h3>人手</h3>
     <div class="goal"><span class="t"><b>茶師</b> ${ts.master} / 2<br><span class="muted">焙茶時間 −30%，第二位再 −20%</span></span>${ts.master<2?`<button class="btn wood" data-hire="master" style="min-height:40px" ${S.money>=30000*(ts.master+1)?'':'disabled'}>${fmt(30000*(ts.master+1))}</button>`:''}</div>
     <div class="goal"><span class="t"><b>夥計</b> ${ts.clerk} / 3<br><span class="muted">每位客人 +25%</span></span>${ts.clerk<3?`<button class="btn wood" data-hire="clerk" style="min-height:40px" ${S.money>=20000*(ts.clerk+1)?'':'disabled'}>${fmt(20000*(ts.clerk+1))}</button>`:''}</div></div>`;
   panel('楊家茶號',html,s=>{
     const u=s.querySelector('#tsUp');if(u)u.onclick=()=>{if(S.money<nx.c)return;pay(nx.c);ts.lv++;snd('up');log('茶號擴建為「'+TSL[ts.lv].n+'」。');if(ts.lv>=TSL.length-1){closePanel();setTimeout(()=>{S.queue.push('teafame');runQueue()},300)}toast('茶號擴建為「'+TSL[ts.lv].n+'」');save();openTs()};
-    s.querySelectorAll('[data-bake]').forEach(b=>b.onclick=()=>tsBake(b.dataset.bake));{const bl=s.querySelector('#buyLeaf');if(bl)bl.onclick=()=>{const c=leafBuyC();if(S.money<c||S.ts.leaf+BATCH>leafCap())return;pay(c);S.ts.leaf+=BATCH;snd('coin');toast('收了 20 斤茶青');save();openTs()}}
+    s.querySelectorAll('[data-bake]').forEach(b=>b.onclick=()=>tsBake(b.dataset.bake));{const od=s.querySelector('#tsOrd');if(od)od.onclick=()=>{const o=ts.ord;if(!o||ts.stock[o.g]<o.n)return;ts.stock[o.g]-=o.n;const v=Math.round(tsPrice(o.g)*o.m)*o.n;earn(v);ts.today+=v;ts.total+=v;ts.rep=Math.min(100,ts.rep+o.rep);if(o.g==='g')ts.soldG=(ts.soldG||0)+o.n;ts.ord=null;ts.ordNext=S.day+2;snd('up');toast(o.who+'收了貨・+'+fmt(v)+'・名聲 +'+o.rep);log('交了茶客訂單：'+TG[o.g].n+' '+o.n+' 斤。');save();openTs()}}{const bl=s.querySelector('#buyLeaf');if(bl)bl.onclick=()=>{const c=leafBuyC();if(S.money<c||S.ts.leaf+BATCH>leafCap())return;pay(c);S.ts.leaf+=BATCH;snd('coin');toast('收了 20 斤茶青');save();openTs()}}
     s.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>{const g=b.dataset.pr[0],i=+b.dataset.pr[1];ts.price[g]=i;snd('click');save();openTs()});
     s.querySelectorAll('[data-hire]').forEach(b=>b.onclick=()=>{const k=b.dataset.hire,c=(k==='master'?30000:20000)*(ts[k]+1);if(S.money<c)return;pay(c);ts[k]++;snd('up');save();openTs()});
   });
@@ -1919,7 +1930,7 @@ function fxLoop(ts){requestAnimationFrame(fxLoop);const dt=Math.min(.05,(ts-(FX.
 function fxInit(){FX.cv=$('#fx');if(!FX.cv)return;if(matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;FX.ctx=FX.cv.getContext('2d');fxResize();addEventListener('resize',fxResize);requestAnimationFrame(fxLoop)}
 fxInit();
 /* ---------- 自動更新 ---------- */
-const VER='202611292259';let verBusy=false,verAt=0;
+const VER='202611292305';let verBusy=false,verAt=0;
 async function checkVer(manual){if(verBusy||Date.now()-verAt<60000||location.protocol==='file:')return;verBusy=true;verAt=Date.now();
  try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const j=await r.json();if(j.v&&j.v!==VER){try{S&&save()}catch(e){}try{toast('有新版本，正在更新……')}catch(e){}setTimeout(()=>{const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())},900)}else if(manual)toast('已經係最新版本：'+VER)}}catch(e){if(manual)toast('連唔到網絡，稍後再試')}verBusy=false}
 {const lv=document.getElementById('ldV');if(lv)lv.textContent='版本 '+VER}document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer()});setTimeout(checkVer,3000);setInterval(checkVer,10*60000);
